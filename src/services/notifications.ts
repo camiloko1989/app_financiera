@@ -25,16 +25,27 @@ export function configureNotifications() {
   });
 }
 
-async function ensurePermission(): Promise<boolean> {
-  if (Platform.OS === 'android') {
-    // En Android 13+ el permiso solo se puede pedir después de crear un canal.
+/**
+ * Crea el canal de Android. Devuelve su id, o undefined si no se pudo: Expo Go rechaza
+ * setNotificationChannelAsync (NullPointerException nativo) y ahí se usa el canal por defecto.
+ */
+async function ensureChannel(): Promise<string | undefined> {
+  if (Platform.OS !== 'android') return undefined;
+  try {
     await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
       name: 'Cierre de mes',
       // existe (lo usa la doc de SDK 58); la regla no sigue los `export *` del paquete
       // eslint-disable-next-line import/namespace
       importance: Notifications.AndroidImportance.DEFAULT,
     });
+    return CHANNEL_ID;
+  } catch (e) {
+    console.warn('No se pudo crear el canal de notificaciones; se usa el canal por defecto', e);
+    return undefined;
   }
+}
+
+async function ensurePermission(): Promise<boolean> {
   const current = await Notifications.getPermissionsAsync();
   if (current.granted) return true;
   if (!current.canAskAgain) return false;
@@ -62,11 +73,14 @@ export async function scheduleMonthCloseReminders(dates: string[], body: string)
   );
   const now = Date.now();
   const future = dates.map(atReminderHour).filter((d) => d.getTime() > now);
-  if (future.length === 0 || !(await ensurePermission())) return 0;
+  if (future.length === 0) return 0;
+  // En Android 13+ el permiso solo se puede pedir después de crear un canal.
+  const channelId = await ensureChannel();
+  if (!(await ensurePermission())) return 0;
   for (const date of future) {
     await Notifications.scheduleNotificationAsync({
       content: { title: 'Hora del cierre de mes', body, data: { kind: KIND, url: REMINDER_URL } },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date, channelId: CHANNEL_ID },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date, channelId },
     });
   }
   return future.length;
