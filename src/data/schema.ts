@@ -155,6 +155,8 @@ export const goal = sqliteTable('goal', {
   monthlyContribution: integer('monthly_contribution'),
   priority: integer('priority').notNull(),
   manualProgress: integer('manual_progress'),
+  // la meta del fondo de emergencia toma su objetivo de los ajustes
+  isEmergencyFund: integer('is_emergency_fund', { mode: 'boolean' }).notNull().default(false),
   archived: integer('archived', { mode: 'boolean' }).notNull().default(false),
 });
 

@@ -145,11 +145,27 @@ Decisiones tomadas al implementar `src/domain`, donde el diseño funcional no er
 | Provisiones | Cuentan como gasto personal del miembro principal (provisiones / 12) |
 | Liquidez disponible | Cuentas `inmediata` con "cuenta como liquidez" − tarjetas del principal − obligaciones pendientes del mes. Como aún no se registra qué obligaciones están pagadas, las pendientes llegan como dato desde `application` (0 por defecto) |
 | Gasto inferido | Solo compara cuentas y deudas presentes en los dos snapshots: una cuenta recién registrada no es ahorro. Los ingresos del periodo y el presupuesto llegan desde `application` |
-| Fondo de emergencia (meta) | Se marca con `isEmergencyFund`; su objetivo sale de los ajustes y su avance es la liquidez disponible. **Falta la columna en el esquema** (fase 2) |
+| Fondo de emergencia (meta) | Se marca con `isEmergencyFund` (columna `goal.is_emergency_fund`, migración 0001); su objetivo sale de los ajustes y su avance es la liquidez disponible |
 | C05 | Meses transcurridos = 12 − meses completos hasta la fecha de pago |
 | C06 | "Sin rendimiento" = cuenta `inmediata` no marcada como inversión |
 | M8 · provisión cercana | Solo considera provisiones con fecha en la ventana y apartado < monto anual. "Obligación grande" no está definida y no se evalúa |
 | M8 · retraso de meta | Si la meta prioritaria no tiene aporte mensual, no hay retraso (pregunta abierta del diseño funcional) |
+
+#### 4.1.2 Precisiones de datos y onboarding (fase 2)
+
+| Tema | Regla implementada |
+|---|---|
+| Repositorios | Funciones síncronas sobre `AppDb` (expo-sqlite en la app, better-sqlite3 en memoria en los tests, con las mismas migraciones) |
+| Saldo inicial | La primera cuenta o deuda crea el primer snapshot con la fecha de hoy; las siguientes se suman a ese snapshot. Después del onboarding, un saldo nuevo o corregido se guarda en el último snapshot y lo marca con `edited_at` |
+| TRM | Se pide a mano solo cuando se registra un saldo en USD y el snapshot no tiene TRM (0). La TRM automática llega en la fase 3 |
+| Liquidez por defecto (D4) | `counts_as_liquidity` = cuenta `inmediata` del miembro principal o compartida. Se cambia por cuenta en Ajustes |
+| Quitar cuenta o deuda | Durante el onboarding se borra con su saldo. Después se archiva si ya tiene saldos, para no alterar el historial |
+| Obligaciones, prorrateados, provisiones, metas | "Eliminar" archiva |
+| Gasto prorrateado | Cuenta como gasto desde el mes de su fecha de inicio hasta completar la duración (inicio + duración − 1 meses). Sin fecha de inicio cuenta siempre. El formulario la pide, con hoy por defecto |
+| Deudas informales (D5) | Se guardan sin tasa, cuota ni plazo. "Me deben" siempre es `informal` |
+| Fin del onboarding | Exige ≥ 1 ingreso y ≥ 1 cuenta (RF-1.2), crea la meta del fondo de emergencia con prioridad 1 y guarda `onboardingCompleted` |
+| Ajustes | Tabla `setting` clave → JSON; lo que no está guardado toma el default. Claves de app además del dominio: `monthCloseDay`, `monthCloseRetryDays`, `onboardingCompleted` |
+| Refresco de la UI | `useDbQuery` vuelve a leer con cada cambio de la base (`addDatabaseChangeListener`) |
 
 ### 4.2 `application/` — casos de uso
 Cada caso de uso es una función `async` que coordina repositorios, dominio y servicios:

@@ -1,6 +1,7 @@
 // Reparto del hogar (M4) y gastos mensuales.
+import { addMonths } from './dates';
 import { amountToCop } from './money';
-import type { FinancialContext, Frequency, Member, Money } from './types';
+import type { FinancialContext, Frequency, Member, Money, ProratedExpense } from './types';
 
 const PER_MONTH: Record<Frequency, number> = {
   mensual: 1,
@@ -43,6 +44,22 @@ export function sharedMonthly(ctx: FinancialContext): number {
     .reduce((s, o) => s + monthlyCop(o.amount, o.frequency, trm), 0);
 }
 
+/** Fecha dentro del último mes en que cuenta: inicio + (duración − 1) meses. null sin fecha de inicio. */
+export function proratedEndDate(p: ProratedExpense): string | null {
+  return p.startDate ? addMonths(p.startDate, p.durationMonths - 1) : null;
+}
+
+/**
+ * Un gasto prorrateado cuenta como gasto mensual desde el mes de su fecha de inicio
+ * hasta completar su duración (90.000 en 4 meses desde el 15 de ene → ene, feb, mar y abr).
+ */
+export function isProratedActive(p: ProratedExpense, asOf: string): boolean {
+  if (!p.startDate) return true;
+  const month = (iso: string) => iso.slice(0, 7);
+  const end = proratedEndDate(p)!;
+  return month(asOf) >= month(p.startDate) && month(asOf) <= month(end);
+}
+
 /**
  * Gastos personales mensuales de un miembro: obligaciones no compartidas que paga,
  * gastos prorrateados suyos y, para el miembro principal, las provisiones / 12.
@@ -54,7 +71,7 @@ export function personalMonthly(ctx: FinancialContext, memberId: number): number
     .filter((o) => !o.shared && o.payerMemberId === memberId)
     .reduce((s, o) => s + monthlyCop(o.amount, o.frequency, trm), 0);
   const prorated = ctx.proratedExpenses
-    .filter((p) => p.ownerMemberId === memberId)
+    .filter((p) => p.ownerMemberId === memberId && isProratedActive(p, ctx.asOf))
     .reduce((s, p) => s + p.cost / p.durationMonths, 0);
   const provisions =
     primaryMember(ctx).id === memberId
