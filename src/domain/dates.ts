@@ -50,3 +50,19 @@ export function formatDate(iso: string, opts: { day?: boolean } = {}): string {
   const month = `${MONTHS_ES[m - 1]} ${y}`;
   return opts.day === false ? month : `${d} ${month}`;
 }
+
+/** Lee "DD/MM/AAAA" y devuelve ISO 'YYYY-MM-DD', o null si la fecha no existe. */
+export function parseDateInput(text: string): string | null {
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(text.trim());
+  if (!m) return null;
+  const [d, mo, y] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const date = new Date(Date.UTC(y, mo - 1, d));
+  if (date.getUTCFullYear() !== y || date.getUTCMonth() !== mo - 1 || date.getUTCDate() !== d) return null;
+  return `${y}-${pad(mo)}-${pad(d)}`;
+}
+
+/** ISO → "DD/MM/AAAA" para precargar un campo. */
+export function formatDateInput(iso: string): string {
+  const [y, m, d] = parse(iso);
+  return `${pad(d)}/${pad(m)}/${y}`;
+}

@@ -11,7 +11,9 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { getSetting } from '@/data/repositories';
 import { useDatabase } from '@/data/use-database';
+import { useDbQuery } from '@/data/use-query';
 import { colors, space } from '@/ui/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -41,6 +43,12 @@ export default function RootLayout() {
     );
   }
 
+  return <AppStack />;
+}
+
+/** Se monta después de las migraciones: hasta entonces no se puede leer la base. */
+function AppStack() {
+  const onboarded = useDbQuery((d) => getSetting(d, 'onboardingCompleted'));
   return (
     <>
       <StatusBar style="dark" />
@@ -49,9 +57,16 @@ export default function RootLayout() {
           headerShown: false,
           contentStyle: { backgroundColor: colors.bg },
         }}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="cierre" />
-        <Stack.Screen name="lo-compro" />
+        {/* Hasta terminar el asistente (M1) todo lleva al onboarding. */}
+        <Stack.Protected guard={onboarded} redirectTo="/onboarding">
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="cierre" />
+          <Stack.Screen name="lo-compro" />
+        </Stack.Protected>
+        <Stack.Protected guard={!onboarded} redirectTo="/">
+          <Stack.Screen name="onboarding" />
+        </Stack.Protected>
+        {/* editar/* y datos/* quedan fuera de los guards: se usan en el onboarding y desde Ajustes. */}
       </Stack>
     </>
   );

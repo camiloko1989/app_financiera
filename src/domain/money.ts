@@ -62,3 +62,33 @@ export function formatPercent(fraction: number, decimals = 0): string {
 export function formatDecimal(n: number, decimals = 1): string {
   return n.toFixed(decimals).replace('.', ',');
 }
+
+/**
+ * Lee un monto escrito por el usuario en formato colombiano ("3.000.000", "1.234,56").
+ * Devuelve pesos (COP) o centavos (USD), o null si no es un número válido.
+ * El punto es separador de miles; la coma, decimal (solo cuenta en USD).
+ */
+export function parseMoneyInput(text: string, currency: Currency): number | null {
+  const clean = text.replace(/[\s$US]/g, '');
+  if (!/^-?[\d.]*(,\d*)?$/.test(clean) || !/\d/.test(clean)) return null;
+  const [intPart, decPart = ''] = clean.replace(/\./g, '').split(',');
+  const units = Number(intPart || '0');
+  if (currency === 'COP') return units;
+  const cents = Math.round(Number(`0.${decPart || '0'}`) * 100);
+  return intPart.startsWith('-') ? units * 100 - cents : units * 100 + cents;
+}
+
+/** Monto para precargar un campo: COP `3.000.000`, USD `1.234,56` (sin decimales si son 0). */
+export function formatMoneyInput(amount: number, currency: Currency): string {
+  if (currency === 'COP') return groupThousands(amount);
+  const units = Math.trunc(amount / 100);
+  const cents = Math.abs(amount % 100);
+  return `${groupThousands(units)}${cents ? `,${String(cents).padStart(2, '0')}` : ''}`;
+}
+
+/** Lee un decimal con coma o punto ("2,1" → 2.1). null si no es válido. */
+export function parseDecimalInput(text: string): number | null {
+  const clean = text.trim().replace(',', '.');
+  if (!/^\d+(\.\d+)?$/.test(clean)) return null;
+  return Number(clean);
+}

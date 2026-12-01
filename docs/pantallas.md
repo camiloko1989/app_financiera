@@ -440,10 +440,21 @@ flowchart LR
 
 ---
 
-### 4.8 Onboarding — `src/app/onboarding/*` (pendiente de diseñar)
-Definido en M1. Pasos: miembros e ingresos → cuentas con saldo inicial → deudas → obligaciones, gastos prorrateados y provisiones → metas → parámetros. Solo los dos primeros son obligatorios. Reutiliza `MoneyInput`, `SegmentedControl` y `ListRow`.
+### 4.8 Onboarding — `src/app/onboarding/*`
+Definido en M1. Bienvenida (`index`) y 6 pasos: `hogar` (miembros e ingresos) → `cuentas` (con saldo de hoy) → `deudas` → `gastos` (obligaciones, prorrateados y provisiones) → `metas` → `ajustes` (fondo de emergencia y cierre de mes).
 
----
+- Cada paso muestra "Paso n de 6" con barra de progreso, una explicación corta y la lista del paso con "+ Agregar".
+- Los pasos 1 y 2 bloquean "Siguiente" hasta tener un ingreso y una cuenta; los demás dicen "Opcional: lo puedes completar después en Ajustes".
+- "Terminar" crea la meta del fondo de emergencia y lleva a Inicio. Hasta entonces el layout raíz redirige todo a `/onboarding` (`Stack.Protected`).
+- Las listas (`src/features/setup/sections.tsx`) son las mismas que se abren desde Ajustes → Mis datos (`/datos/[seccion]`).
+
+### 4.9 Formularios — `src/app/editar/*`
+Una ruta por entidad, con `?id=` para editar y sin él para crear: `miembro`, `ingreso` (`?member=`), `cuenta`, `deuda`, `obligacion`, `prorrateado`, `provision`, `meta`.
+
+- Encabezado con volver, campos en columna y pie fijo con "Guardar" (y "Eliminar" al editar, con confirmación). Los errores salen arriba del botón.
+- Montos en formato colombiano (`3.000.000`, USD con coma decimal); fechas `DD/MM/AAAA` (sin selector nativo por ahora).
+- Cuenta y deuda en USD piden la TRM si el snapshot aún no la tiene. La deuda muestra la tasa equivalente en vivo (2,1% EM → 28,32% EA).
+- `meta` es una versión básica para el onboarding; el detalle completo es de la fase 4.
 
 ## 5. Accesibilidad (aplica a todas las pantallas)
 
@@ -461,8 +472,7 @@ Definido en M1. Pasos: miembros e ingresos → cuentas con saldo inicial → deu
 
 | Pantalla | Prioridad |
 |---|---|
-| Onboarding (6 pasos) | Alta, se necesita para la fase 2 |
-| Formularios de cuenta, deuda, obligación, gasto prorrateado y provisión | Alta, fase 2 |
+| Selector de fecha nativo en los formularios | Baja |
 | Detalle y edición de meta + "Nueva meta" | Media, fase 4 |
 | Registrar gasto (hoja desde el Resumen) | Media, fase 3 |
 | Umbrales avanzados | Baja |
