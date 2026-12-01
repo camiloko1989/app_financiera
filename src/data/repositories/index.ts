@@ -1,4 +1,6 @@
 export * from './accounts';
+export * from './advice';
+export * from './big-expenses';
 export * from './debts';
 export * from './expenses';
 export * from './goals';

@@ -17,7 +17,7 @@ const tables = (Object.values(schema) as unknown[]).filter(
 
 describe('migraciones', () => {
   test('el esquema tiene tablas', () => {
-    expect(tables.length).toBe(15);
+    expect(tables.length).toBe(16);
   });
 
   test.each(tables.map((t) => [getTableConfig(t).name, t] as const))(

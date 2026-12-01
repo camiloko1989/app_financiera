@@ -137,3 +137,39 @@ export function latestDebtBalances(db: AppDb): Map<number, number> {
   if (!latest) return new Map();
   return new Map(getSnapshotBalances(db, latest.id).debts.map((b) => [b.debtId, b.balance]));
 }
+
+export function getSnapshot(db: AppDb, id: number): SnapshotRow | undefined {
+  return db.select().from(snapshot).where(eq(snapshot.id, id)).get();
+}
+
+export interface NewSnapshotInput {
+  date: string;
+  trmCents: number;
+  accounts: { accountId: number; balance: number; contribution?: number | null }[];
+  debts: { debtId: number; balance: number }[];
+}
+
+/** Crea un snapshot completo con sus saldos (cierre de mes) en una transacción. */
+export function insertSnapshot(db: AppDb, input: NewSnapshotInput): SnapshotRow {
+  return db.transaction((tx) => {
+    const snap = tx.insert(snapshot).values({ date: input.date, trmCents: input.trmCents }).returning().get();
+    if (input.accounts.length) {
+      tx.insert(accountBalance)
+        .values(
+          input.accounts.map((b) => ({
+            snapshotId: snap.id,
+            accountId: b.accountId,
+            balance: b.balance,
+            contribution: b.contribution ?? null,
+          })),
+        )
+        .run();
+    }
+    if (input.debts.length) {
+      tx.insert(debtBalance)
+        .values(input.debts.map((b) => ({ snapshotId: snap.id, debtId: b.debtId, balance: b.balance })))
+        .run();
+    }
+    return snap;
+  });
+}

@@ -178,6 +178,8 @@ export const advice = sqliteTable(
   {
     id: id(),
     ruleId: text('rule_id').notNull(),
+    // identifica el consejo para el enfriamiento (p. ej. 'C02:debt:3')
+    key: text('key').notNull().default(''),
     snapshotId: integer('snapshot_id').references(() => snapshot.id, { onDelete: 'set null' }),
     severity: text('severity', { enum: SEVERITIES }).notNull(),
     impactCop: integer('impact_cop').notNull().default(0),
@@ -189,6 +191,17 @@ export const advice = sqliteTable(
   },
   (t) => [index('advice_rule_status_idx').on(t.ruleId, t.status)],
 );
+
+// Gasto grande o fuera de lo normal registrado en el resumen del cierre: explica parte de la desviación.
+export const bigExpense = sqliteTable('big_expense', {
+  id: id(),
+  snapshotId: integer('snapshot_id')
+    .notNull()
+    .references(() => snapshot.id, { onDelete: 'cascade' }),
+  description: text('description').notNull(),
+  amount: integer('amount').notNull(),
+  createdAt: createdAt(),
+});
 
 export const purchaseQuery = sqliteTable('purchase_query', {
   id: id(),
