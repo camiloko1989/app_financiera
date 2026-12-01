@@ -2,6 +2,7 @@
 import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 
+import { todayIso } from '@/application/context';
 import {
   latestAccountBalances,
   latestDebtBalances,
@@ -15,7 +16,7 @@ import {
   listProvisions,
 } from '@/data/repositories';
 import { useDbQuery } from '@/data/use-query';
-import { formatDate } from '@/domain/dates';
+import { addMonths, formatDate } from '@/domain/dates';
 import { formatMoney } from '@/domain/money';
 import { TextButton } from '@/ui/Button';
 import { Card, Hint, SectionLabel } from '@/ui/Card';
@@ -167,8 +168,10 @@ export function ProratedSection() {
           <ListRow
             key={p.id}
             label={p.concept}
-            detail={`${formatMoney({ amount: p.cost, currency: 'COP' })} en ${p.durationMonths} meses`}
-            value={`${formatMoney({ amount: Math.round(p.cost / p.durationMonths), currency: 'COP' })}/mes`}
+            detail={proratedDetail(p)}
+            value={
+              proratedEnded(p) ? 'Terminado' : `${formatMoney({ amount: Math.round(p.cost / p.durationMonths), currency: 'COP' })}/mes`
+            }
             last={i === rows.length - 1}
             onPress={() => router.push({ pathname: '/editar/prorrateado', params: { id: String(p.id) } })}
           />
@@ -177,6 +180,23 @@ export function ProratedSection() {
       <TextButton label="+ Agregar gasto prorrateado" onPress={() => router.push('/editar/prorrateado')} />
     </View>
   );
+}
+
+type ProratedLike = { cost: number; durationMonths: number; startDate: string | null };
+
+const proratedEnd = (p: ProratedLike) => (p.startDate ? addMonths(p.startDate, p.durationMonths - 1) : null);
+
+/** Ya no cuenta como gasto: pasó el último mes de su duración. */
+function proratedEnded(p: ProratedLike) {
+  const end = proratedEnd(p);
+  return end !== null && todayIso().slice(0, 7) > end.slice(0, 7);
+}
+
+function proratedDetail(p: ProratedLike) {
+  const base = `${formatMoney({ amount: p.cost, currency: 'COP' })} en ${p.durationMonths} meses`;
+  const end = proratedEnd(p);
+  if (!end) return base;
+  return `${base} · ${proratedEnded(p) ? 'terminó en' : 'hasta'} ${formatDate(end, { day: false })}`;
 }
 
 export function ProvisionsSection() {

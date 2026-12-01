@@ -1,6 +1,10 @@
 // Campos de formulario: texto, monto, número, fecha, interruptor y stepper.
-import { Minus, Plus } from 'lucide-react-native';
-import { Pressable, StyleSheet, Switch, Text, TextInput, View, type KeyboardTypeOptions } from 'react-native';
+import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
+import { CalendarDays, Minus, Plus, X } from 'lucide-react-native';
+import { useState } from 'react';
+import { Platform, Pressable, StyleSheet, Switch, Text, TextInput, View, type KeyboardTypeOptions } from 'react-native';
+
+import { formatDate, parseDateInput } from '@/domain/dates';
 
 import { colors, fonts, radius, space, touch, typography } from './theme';
 
@@ -73,8 +77,97 @@ export function MoneyField(props: Omit<TextFieldProps, 'keyboardType' | 'prefix'
   );
 }
 
-export function DateField(props: Omit<TextFieldProps, 'keyboardType' | 'placeholder'>) {
-  return <TextField {...props} placeholder="DD/MM/AAAA" keyboardType="numbers-and-punctuation" />;
+type DateFieldProps = {
+  label: string;
+  /** fecha como "DD/MM/AAAA" (vacío = sin fecha) */
+  value: string;
+  onChangeText: (text: string) => void;
+  hint?: string;
+  error?: string | null;
+  /** permite quitar la fecha (campos opcionales) */
+  clearable?: boolean;
+  minimumDate?: Date;
+};
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
+const toText = (d: Date) => `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`;
+
+function fromText(text: string): Date | null {
+  const iso = parseDateInput(text);
+  if (!iso) return null;
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+/**
+ * Campo de fecha con el selector nativo: diálogo en Android, calendario en línea en iOS.
+ * Trabaja con texto "DD/MM/AAAA" para que los formularios lo validen igual que antes.
+ */
+export function DateField({ label, value, onChangeText, hint, error, clearable, minimumDate }: DateFieldProps) {
+  const [iosOpen, setIosOpen] = useState(false);
+  const current = fromText(value);
+  const iso = current ? parseDateInput(value) : null;
+
+  const open = () => {
+    const initial = current ?? new Date();
+    if (Platform.OS === 'android') {
+      DateTimePickerAndroid.open({
+        value: initial,
+        mode: 'date',
+        minimumDate,
+        onValueChange: (_e, date) => onChangeText(toText(date)),
+      });
+    } else {
+      if (!current) onChangeText(toText(initial));
+      setIosOpen((v) => !v);
+    }
+  };
+
+  return (
+    <View style={styles.field}>
+      <Text style={styles.label}>{label}</Text>
+      <View style={styles.dateRow}>
+        <Pressable
+          onPress={open}
+          accessibilityRole="button"
+          accessibilityLabel={`${label}: ${iso ? formatDate(iso) : 'sin fecha'}`}
+          accessibilityHint="Abre el calendario"
+          style={[styles.inputRow, styles.flex, error ? styles.inputError : null]}>
+          <Text style={[styles.input, !iso && styles.placeholder]}>{iso ? formatDate(iso) : 'Elegir fecha'}</Text>
+          <CalendarDays color={colors.textMuted} size={20} strokeWidth={2} />
+        </Pressable>
+        {clearable && iso ? (
+          <Pressable
+            onPress={() => {
+              setIosOpen(false);
+              onChangeText('');
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={`Quitar ${label.toLowerCase()}`}
+            style={styles.clear}>
+            <X color={colors.textMuted} size={20} strokeWidth={2} />
+          </Pressable>
+        ) : null}
+      </View>
+      {Platform.OS === 'ios' && iosOpen && current ? (
+        <View style={styles.iosPicker}>
+          <DateTimePicker
+            value={current}
+            mode="date"
+            display="inline"
+            locale="es-CO"
+            accentColor={colors.accent}
+            minimumDate={minimumDate}
+            onValueChange={(_e, date) => onChangeText(toText(date))}
+          />
+          <Pressable onPress={() => setIosOpen(false)} accessibilityRole="button" style={styles.done}>
+            <Text style={styles.doneText}>Listo</Text>
+          </Pressable>
+        </View>
+      ) : null}
+      {error ? <Text style={styles.error}>{error}</Text> : hint ? <Text style={styles.hint}>{hint}</Text> : null}
+    </View>
+  );
 }
 
 export function SwitchRow({
@@ -201,4 +294,25 @@ const styles = StyleSheet.create({
   },
   stepValue: { ...typography.metric, color: colors.text, minWidth: 28, textAlign: 'center' },
   disabled: { opacity: 0.4 },
+  dateRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  placeholder: { color: colors.textMuted },
+  clear: {
+    width: touch.min,
+    height: touch.min + 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.inputBorder,
+    backgroundColor: colors.surface,
+  },
+  iosPicker: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: space.sm,
+  },
+  done: { alignSelf: 'flex-end', minHeight: touch.min, justifyContent: 'center', paddingHorizontal: space.md },
+  doneText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.accent },
 });

@@ -1,6 +1,8 @@
+import { DEFAULT_SETTINGS } from '@/domain/types';
 import {
   householdMonthlySpending,
   householdSplit,
+  isProratedActive,
   personalMonthly,
   primaryMonthlyBudget,
   sharedMonthly,
@@ -95,5 +97,40 @@ describe('métricas', () => {
 
   test('saldos en USD', () => {
     expect(usdHoldings(ctx)).toBe(379_000);
+  });
+});
+
+describe('gastos prorrateados con fecha de inicio', () => {
+  const piloskin = { id: 1, concept: 'Piloskin', cost: 90_000, durationMonths: 4, ownerMemberId: 1, startDate: '2027-01-15' };
+
+  test.each([
+    ['2026-12-31', false],
+    ['2027-01-01', true],
+    ['2027-04-30', true],
+    ['2027-05-01', false],
+  ])('el %s cuenta: %s', (asOf, expected) => {
+    expect(isProratedActive(piloskin, asOf)).toBe(expected);
+  });
+
+  test('sin fecha de inicio cuenta siempre', () => {
+    expect(isProratedActive({ ...piloskin, startDate: undefined }, '2030-01-01')).toBe(true);
+  });
+
+  test('deja de sumar al gasto personal cuando termina', () => {
+    const base = {
+      asOf: '2027-02-10',
+      settings: DEFAULT_SETTINGS,
+      members: [{ id: 1, name: 'A', isPrimary: true }],
+      incomes: [],
+      accounts: [],
+      debts: [],
+      obligations: [],
+      proratedExpenses: [piloskin],
+      provisions: [],
+      goals: [],
+      snapshots: [{ id: 1, date: '2027-01-08', trmCents: 400_000, accounts: [], debts: [] }],
+    };
+    expect(personalMonthly(base, 1)).toBe(22_500);
+    expect(personalMonthly({ ...base, asOf: '2027-06-10' }, 1)).toBe(0);
   });
 });

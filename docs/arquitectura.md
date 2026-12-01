@@ -161,6 +161,7 @@ Decisiones tomadas al implementar `src/domain`, donde el diseño funcional no er
 | Liquidez por defecto (D4) | `counts_as_liquidity` = cuenta `inmediata` del miembro principal o compartida. Se cambia por cuenta en Ajustes |
 | Quitar cuenta o deuda | Durante el onboarding se borra con su saldo. Después se archiva si ya tiene saldos, para no alterar el historial |
 | Obligaciones, prorrateados, provisiones, metas | "Eliminar" archiva |
+| Gasto prorrateado | Cuenta como gasto desde el mes de su fecha de inicio hasta completar la duración (inicio + duración − 1 meses). Sin fecha de inicio cuenta siempre. El formulario la pide, con hoy por defecto |
 | Deudas informales (D5) | Se guardan sin tasa, cuota ni plazo. "Me deben" siempre es `informal` |
 | Fin del onboarding | Exige ≥ 1 ingreso y ≥ 1 cuenta (RF-1.2), crea la meta del fondo de emergencia con prioridad 1 y guarda `onboardingCompleted` |
 | Ajustes | Tabla `setting` clave → JSON; lo que no está guardado toma el default. Claves de app además del dominio: `monthCloseDay`, `monthCloseRetryDays`, `onboardingCompleted` |

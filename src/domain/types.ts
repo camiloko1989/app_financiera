@@ -90,6 +90,8 @@ export interface ProratedExpense {
   cost: number;
   durationMonths: number;
   ownerMemberId: number;
+  /** desde cuándo cuenta; sin fecha cuenta siempre (registros viejos) */
+  startDate?: string;
 }
 
 export interface Provision {

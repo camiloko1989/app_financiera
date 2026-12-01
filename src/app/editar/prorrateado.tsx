@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
+import { todayIso } from '@/application/context';
 import { db } from '@/data/db';
 import { archiveProrated, createProrated, getPrimaryMember, getProrated, updateProrated } from '@/data/repositories';
-import { formatDateInput, parseDateInput } from '@/domain/dates';
+import { addMonths, formatDate, formatDateInput, parseDateInput } from '@/domain/dates';
 import { formatMoney, formatMoneyInput, parseMoneyInput } from '@/domain/money';
 import { confirmDelete, FormScreen, MemberPicker, trySave, useIdParam } from '@/features/setup/form-kit';
 import { Hint } from '@/ui/Card';
@@ -18,12 +19,13 @@ export default function ProrrateadoScreen() {
   const [cost, setCost] = useState(initial ? formatMoneyInput(initial.cost, 'COP') : '');
   const [months, setMonths] = useState(initial ? String(initial.durationMonths) : '');
   const [owner, setOwner] = useState<number | null>(initial?.ownerMemberId ?? getPrimaryMember(db)?.id ?? null);
-  const [start, setStart] = useState(initial?.startDate ? formatDateInput(initial.startDate) : '');
+  const [start, setStart] = useState(formatDateInput(initial?.startDate ?? todayIso()));
   const [error, setError] = useState<string | null>(null);
 
   const parsedCost = parseMoneyInput(cost, 'COP');
   const parsedMonths = Number(months);
   const validMonths = Number.isInteger(parsedMonths) && parsedMonths >= 1;
+  const startIso = parseDateInput(start);
   const monthly = parsedCost && validMonths ? Math.round(parsedCost / parsedMonths) : null;
 
   const save = () => {
@@ -31,8 +33,8 @@ export default function ProrrateadoScreen() {
     if (!parsedCost || parsedCost <= 0) return fail('Escribe un costo válido');
     if (!validMonths) return fail('La duración debe ser de al menos 1 mes');
     if (!owner) return fail('Primero agrega a los miembros del hogar');
-    const startDate = start.trim() ? parseDateInput(start) : null;
-    if (start.trim() && !startDate) return fail('La fecha no es válida');
+    const startDate = parseDateInput(start);
+    if (!startDate) return fail('Elige desde cuándo cuenta');
     const data = { concept: concept.trim(), cost: parsedCost, durationMonths: parsedMonths, ownerMemberId: owner, startDate };
     return trySave(setError, () => (id ? updateProrated(db, id, data) : createProrated(db, data)));
   };
@@ -59,9 +61,14 @@ export default function ProrrateadoScreen() {
       <TextField label="Concepto" value={concept} onChangeText={setConcept} placeholder="Tratamiento, seguro anual" autoFocus={!id} />
       <MoneyField label="Costo total" value={cost} onChangeText={setCost} currency="COP" />
       <TextField label="Duración" value={months} onChangeText={setMonths} keyboardType="number-pad" suffix="meses" align="right" />
-      {monthly ? <Hint>Equivale a {formatMoney({ amount: monthly, currency: 'COP' })} al mes.</Hint> : null}
+      {monthly ? (
+        <Hint>
+          Equivale a {formatMoney({ amount: monthly, currency: 'COP' })} al mes
+          {startIso && validMonths ? ` hasta ${formatDate(addMonths(startIso, parsedMonths - 1), { day: false })}` : ''}.
+        </Hint>
+      ) : null}
       <MemberPicker label="¿De quién es?" value={owner} onChange={setOwner} />
-      <DateField label="Desde (opcional)" value={start} onChangeText={setStart} />
+      <DateField label="Desde" value={start} onChangeText={setStart} hint="Deja de contar como gasto cuando se cumple la duración." />
     </FormScreen>
   );
 }

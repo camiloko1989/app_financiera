@@ -72,6 +72,7 @@ export function loadFinancialContext(
       cost: p.cost,
       durationMonths: p.durationMonths,
       ownerMemberId: p.ownerMemberId,
+      startDate: opt(p.startDate),
     })),
     provisions: listProvisions(db).map((p) => ({
       id: p.id,

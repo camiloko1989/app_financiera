@@ -452,7 +452,7 @@ Definido en M1. Bienvenida (`index`) y 6 pasos: `hogar` (miembros e ingresos) �
 Una ruta por entidad, con `?id=` para editar y sin él para crear: `miembro`, `ingreso` (`?member=`), `cuenta`, `deuda`, `obligacion`, `prorrateado`, `provision`, `meta`.
 
 - Encabezado con volver, campos en columna y pie fijo con "Guardar" (y "Eliminar" al editar, con confirmación). Los errores salen arriba del botón.
-- Montos en formato colombiano (`3.000.000`, USD con coma decimal); fechas `DD/MM/AAAA` (sin selector nativo por ahora).
+- Montos en formato colombiano (`3.000.000`, USD con coma decimal). Las fechas se eligen con el calendario nativo (`@react-native-community/datetimepicker`: diálogo en Android, calendario en línea con "Listo" en iOS); las opcionales tienen un botón para quitarlas.
 - Cuenta y deuda en USD piden la TRM si el snapshot aún no la tiene. La deuda muestra la tasa equivalente en vivo (2,1% EM → 28,32% EA).
 - `meta` es una versión básica para el onboarding; el detalle completo es de la fase 4.
 
@@ -472,7 +472,6 @@ Una ruta por entidad, con `?id=` para editar y sin él para crear: `miembro`, `i
 
 | Pantalla | Prioridad |
 |---|---|
-| Selector de fecha nativo en los formularios | Baja |
 | Detalle y edición de meta + "Nueva meta" | Media, fase 4 |
 | Registrar gasto (hoja desde el Resumen) | Media, fase 3 |
 | Umbrales avanzados | Baja |

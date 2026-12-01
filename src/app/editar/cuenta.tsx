@@ -98,7 +98,7 @@ export default function CuentaScreen() {
       <SegmentedControl label="Liquidez" options={LIQUIDITY_OPTIONS} value={liquidity} onChange={setLiquidity} />
       <Hint>{LIQUIDITY_HINT[liquidity]}</Hint>
       {liquidity === 'con_fecha' ? (
-        <DateField label="Fecha de vencimiento" value={maturity} onChangeText={setMaturity} hint="Para avisarte antes de que venza." />
+        <DateField label="Fecha de vencimiento" value={maturity} onChangeText={setMaturity} hint="Para avisarte antes de que venza." clearable />
       ) : null}
       <MemberPicker label="¿De quién es?" value={owner} onChange={setOwner} allowShared />
       <MoneyField

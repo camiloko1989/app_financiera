@@ -75,7 +75,7 @@ export default function MetaScreen() {
       {kind === 'acumular' ? (
         <>
           <MoneyField label="Monto objetivo" value={target} onChangeText={setTarget} currency="COP" />
-          <DateField label="Fecha objetivo (opcional)" value={date} onChangeText={setDate} />
+          <DateField label="Fecha objetivo (opcional)" value={date} onChangeText={setDate} clearable minimumDate={new Date()} />
         </>
       ) : null}
       <MoneyField
