@@ -14,9 +14,12 @@ import { StyleSheet, Text, View } from 'react-native';
 import { getSetting } from '@/data/repositories';
 import { useDatabase } from '@/data/use-database';
 import { useDbQuery } from '@/data/use-query';
+import { useMonthCloseReminders } from '@/features/month-close/use-reminders';
+import { configureNotifications } from '@/services/notifications';
 import { colors, space } from '@/ui/theme';
 
 SplashScreen.preventAutoHideAsync();
+configureNotifications();
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -49,6 +52,7 @@ export default function RootLayout() {
 /** Se monta después de las migraciones: hasta entonces no se puede leer la base. */
 function AppStack() {
   const onboarded = useDbQuery((d) => getSetting(d, 'onboardingCompleted'));
+  useMonthCloseReminders(onboarded);
   return (
     <>
       <StatusBar style="dark" />
