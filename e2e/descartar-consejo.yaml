@@ -1,0 +1,8 @@
+# Descartar un consejo (M7): el fondo de emergencia bajo el mínimo dispara C01.
+appId: co.appfinanciera
+---
+- runFlow: subflows/onboarding-minimo.yaml
+- scrollUntilVisible:
+    element: "Descartar"
+- tapOn: "Descartar"
+- assertVisible: "Todo en orden este mes"

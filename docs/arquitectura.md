@@ -227,6 +227,17 @@ Decisiones tomadas al implementar `src/domain`, donde el diseño funcional no er
 | Chat de compra | "Preguntar algo sobre esta compra" aparece solo con el proxy configurado. Envía los números de la evaluación (semáforo, precio, cuotas, intereses, colchón, retraso, provisión cercana), sin liquidez ni saldos; la pregunta y el historial (máx. 10 turnos) se enmascaran con los mismos marcadores. Se reinicia al cambiar la compra |
 | Redacción de la compra (`kind: purchase`) | El proxy la soporta, pero la app no la usa: los textos modelo del semáforo ya son claros y el chat cubre las dudas |
 
+#### 4.1.8 Precisiones del endurecimiento (fase 8)
+
+| Tema | Regla implementada |
+|---|---|
+| Bloqueo | `expo-local-authentication`: huella o rostro con el PIN del dispositivo como respaldo. Ajuste `lockEnabled` (apagado por defecto); se activa solo después de autenticarse. Bloquea al abrir y al volver tras 1 minuto en segundo plano. Si el dispositivo no tiene ningún bloqueo de pantalla, no bloquea (no habría cómo entrar, p. ej. tras restaurar un backup en otro celular) |
+| Cifrado del backup | AES-256-GCM con clave de PBKDF2-SHA256 (150.000 iteraciones, sal de 16 bytes, nonce de 12) sobre la frase del usuario (mín. 8 caracteres). `@noble/ciphers` y `@noble/hashes` (JS puro y auditadas: corren igual en la app y en Jest); `expo-crypto` solo da los bytes aleatorios. El encabezado (formato, versión, fecha) va como datos asociados |
+| Contenido | Todas las tablas como JSON, con `schemaVersion` = migraciones aplicadas. Un backup de un esquema más nuevo se rechaza; uno más viejo se importa (las tablas o columnas nuevas quedan con sus defaults). Restaurar reemplaza todo en una transacción: con la frase equivocada no se toca nada |
+| Destino | **Decisión:** en vez de Google Drive `appDataFolder`, el archivo cifrado se comparte con la hoja del sistema (`expo-sharing`) y el usuario lo guarda en Drive, el correo o donde prefiera; se restaura con `expo-document-picker`. La subida directa a Drive necesita un cliente OAuth de Google Cloud y un build de desarrollo; queda para después |
+| Frase | Se puede recordar en `expo-secure-store` para no escribirla en cada exportación. Ajuste `lastBackupAt` (viaja dentro del backup) |
+| E2E | `e2e/` con Maestro: onboarding, cierre de mes, ¿Lo compro? y descartar un consejo. Corren sobre un build con `co.appfinanciera`, no en Expo Go. `tests/data/e2e-scenario.test.ts` verifica en Jest los datos que esos flujos esperan |
+
 ### 4.2 `application/` — casos de uso
 Cada caso de uso es una función `async` que coordina repositorios, dominio y servicios:
 
@@ -457,7 +468,7 @@ app-financiera/
 
 ## 13. Riesgos y decisiones abiertas
 
-- **Pérdida de datos:** al ser local-first, el backup (fase 8) es crítico. Mientras no exista, exportar un JSON manual desde Ajustes.
+- **Pérdida de datos:** al ser local-first, el backup es crítico. Desde la fase 8 se exporta cifrado desde Ajustes › Backup cifrado; conviene hacerlo después de cada cierre de mes.
 - **Migraciones del esquema:** probar cada migración con datos reales anonimizados antes de instalar una versión nueva.
 - **API de la TRM:** verificar el endpoint y su disponibilidad; si falla, la TRM queda manual.
 - **Costo y latencia del LLM:** la app nunca espera al LLM para mostrar números; si el proxy no responde, se usan los mensajes modelo.

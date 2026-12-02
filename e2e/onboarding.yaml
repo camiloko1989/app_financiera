@@ -1,0 +1,6 @@
+# Onboarding mínimo → Inicio con patrimonio y botón "¿Lo compro?".
+appId: co.appfinanciera
+---
+- runFlow: subflows/onboarding-minimo.yaml
+- assertVisible: "Patrimonio neto"
+- assertVisible: "¿Lo compro?"

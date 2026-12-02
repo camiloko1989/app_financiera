@@ -15,6 +15,8 @@ import { getSetting } from '@/data/repositories';
 import { useDatabase } from '@/data/use-database';
 import { useDbQuery } from '@/data/use-query';
 import { useMonthCloseReminders } from '@/features/month-close/use-reminders';
+import { LockScreen } from '@/features/security/LockScreen';
+import { useAppLock } from '@/features/security/use-app-lock';
 import { configureNotifications } from '@/services/notifications';
 import { colors, space } from '@/ui/theme';
 
@@ -53,6 +55,8 @@ export default function RootLayout() {
 function AppStack() {
   const onboarded = useDbQuery((d) => getSetting(d, 'onboardingCompleted'));
   useMonthCloseReminders(onboarded);
+  const lockEnabled = useDbQuery((d) => getSetting(d, 'lockEnabled'));
+  const { locked, unlock } = useAppLock(lockEnabled);
   return (
     <>
       <StatusBar style="dark" />
@@ -72,6 +76,8 @@ function AppStack() {
         </Stack.Protected>
         {/* editar/* y datos/* quedan fuera de los guards: se usan en el onboarding y desde Ajustes. */}
       </Stack>
+      {/* Bloqueo con huella o PIN (fase 8): tapa la app, que sigue montada debajo. */}
+      {locked ? <LockScreen onUnlock={unlock} /> : null}
     </>
   );
 }

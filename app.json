@@ -45,7 +45,14 @@
           "enableRemoteNotifications": false
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-sharing",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "App Financiera usa Face ID para proteger tus datos financieros."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

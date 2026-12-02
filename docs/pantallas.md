@@ -436,7 +436,7 @@ flowchart LR
 | Consejos | Máximo visibles | selector 1–5 | `maxVisibleAdvice` |
 | | Volver a mostrar descartados | selector 7–180 días | `adviceCooldownDays` |
 | | Umbrales avanzados | pantalla con los umbrales C02–C09 y del semáforo | ver diseño funcional §5.0 |
-| Datos | Backup en Google Drive | estado del último backup → exportar / restaurar | — |
+| Datos | Backup cifrado | estado del último backup → exportar (hoja de compartir) / restaurar (selector de archivos) | `lastBackupAt` |
 
 ---
 
@@ -476,5 +476,5 @@ Una ruta por entidad, con `?id=` para editar y sin él para crear: `miembro`, `i
 | Registrar gasto (hoja desde el Resumen) | Hecho en la fase 3 como formulario en línea dentro del Resumen |
 | Umbrales avanzados | Baja |
 | Chat de "¿Lo compro?" | Hecho en la fase 7, dentro de la misma pantalla |
-| Bloqueo con huella o PIN | Media, fase 8 |
+| Bloqueo con huella o PIN | Hecho en la fase 8 (pantalla de bloqueo sobre toda la app) |
 | Modo oscuro | Baja |

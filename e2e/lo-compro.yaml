@@ -1,0 +1,16 @@
+# ¿Lo compro? (M8): semáforo en vivo y consulta guardada.
+appId: co.appfinanciera
+---
+- runFlow: subflows/onboarding-minimo.yaml
+- tapOn: "¿Lo compro?"
+- assertVisible: "Escribe el precio para evaluar."
+- tapOn: "Precio"
+- inputText: "1200000"
+- hideKeyboard
+- assertVisible: "Elige si es una necesidad o un gusto."
+- tapOn: "Gusto"
+# colchón de 1,2 meses con mínimo de 4 → rojo
+- assertVisible: "Mejor no por ahora"
+- tapOn: "Guardar consulta"
+- assertVisible: "Consulta guardada"
+- assertVisible: "Consultas recientes"

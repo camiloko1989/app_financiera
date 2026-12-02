@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { listAccounts, listDebts } from '@/data/repositories';
 import { useDbQuery } from '@/data/use-query';
+import { SecuritySettings } from '@/features/security/SecuritySettings';
 import { AdviceSettings, EmergencyFundSettings, MonthCloseSettings } from '@/features/settings/groups';
 import { useSettings } from '@/features/settings/use-settings';
 import { rateLabel } from '@/features/setup/labels';
@@ -71,6 +72,8 @@ export default function AjustesScreen() {
           last
         />
       </Card>
+
+      <SecuritySettings />
 
       <View style={{ gap: 12 }}>
         <SectionLabel>Mis datos</SectionLabel>
