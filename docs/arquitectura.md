@@ -193,6 +193,16 @@ Decisiones tomadas al implementar `src/domain`, donde el diseño funcional no er
 | Aporte recurrente | Lo aportado en cada cierre = aporte registrado en las cuentas asociadas; si no hay y la cuenta no es volátil, la subida del saldo. El último cierre cuenta para el mes actual hasta que toca el siguiente; desde ese día la meta vuelve a PENDIENTE |
 | Prioridad de metas | Se cambia con los botones subir y bajar del modo "Ordenar" en la pestaña Metas, en vez de arrastrar: es accesible y no necesita dependencias nuevas |
 
+#### 4.1.5 Precisiones del hogar (fase 5)
+
+| Tema | Regla implementada |
+|---|---|
+| Mes del reparto | Los gastos compartidos son obligaciones recurrentes: el reparto es el mismo cada mes (valor mensual según la frecuencia). Hogar muestra el mes de hoy |
+| Balance (RF-4.3) | Con dos miembros: "{deudor} le debe $X a {acreedor}". Con más, el que más debe frente al que más le deben; el resto se lee en la tabla Pagó / Le toca. Tono `success` si el principal no debe |
+| Un solo miembro | Hogar invita a agregar otro miembro en vez de mostrar un reparto de 100% |
+| Reparto manual incompleto | Si los porcentajes manuales no suman 100% (p. ej. se agregó un miembro después), Hogar lo avisa y enlaza a Reparto de gastos |
+| Agregar gasto compartido | Abre el formulario de obligación con `?shared=1` (compartida marcada por defecto) |
+
 ### 4.2 `application/` — casos de uso
 Cada caso de uso es una función `async` que coordina repositorios, dominio y servicios:
 
