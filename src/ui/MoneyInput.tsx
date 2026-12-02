@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { formatMoney } from '@/domain/money';
+import { formatMoney, formatMoneyInput, parseMoneyInput } from '@/domain/money';
 import type { Currency } from '@/domain/types';
 
 import { colors, fonts, radius, space, touch, typography } from './theme';
@@ -19,8 +19,22 @@ type Props = {
   last?: boolean;
 };
 
+/** Achica la letra para que montos de 9+ cifras ("265.000.000") quepan en el campo de 132 px. */
+function inputFontSize(text: string): number {
+  if (text.length <= 9) return 16;
+  if (text.length <= 11) return 14;
+  return 12;
+}
+
 /** Fila de monto del cierre de mes: etiqueta a la izquierda, campo de 132 px a la derecha (pantallas.md §2). */
 export function MoneyInput({ label, previous, value, currency, onChangeText, tag, error, last }: Props) {
+  // al salir del campo, "4000000" pasa a "4.000.000"; si no es un número válido se deja como está
+  const reformat = () => {
+    const parsed = parseMoneyInput(value, currency);
+    if (parsed === null) return;
+    const formatted = formatMoneyInput(parsed, currency);
+    if (formatted !== value) onChangeText(formatted);
+  };
   const prefix = currency === 'USD' ? 'US$' : '$';
   const before = previous === undefined ? undefined : `Antes: ${formatMoney({ amount: previous, currency })}`;
   return (
@@ -38,13 +52,14 @@ export function MoneyInput({ label, previous, value, currency, onChangeText, tag
           <TextInput
             value={value}
             onChangeText={onChangeText}
+            onBlur={reformat}
             keyboardType={currency === 'USD' ? 'decimal-pad' : 'number-pad'}
             selectTextOnFocus
             placeholder="0"
             placeholderTextColor={colors.textMuted}
             accessibilityLabel={label}
             accessibilityHint={error ?? before}
-            style={styles.input}
+            style={[styles.input, { fontSize: inputFontSize(value) }]}
           />
         </View>
       </View>
