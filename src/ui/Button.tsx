@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import type { ReactNode } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, fonts, radius, touch } from './theme';
 
@@ -9,7 +10,7 @@ type Props = {
   accessibilityHint?: string;
 };
 
-export function PrimaryButton({ label, onPress, disabled, accessibilityHint }: Props) {
+export function PrimaryButton({ label, onPress, disabled, accessibilityHint, icon }: Props & { icon?: ReactNode }) {
   return (
     <Pressable
       onPress={onPress}
@@ -22,7 +23,10 @@ export function PrimaryButton({ label, onPress, disabled, accessibilityHint }: P
         pressed && { backgroundColor: colors.accentPressed },
         disabled && styles.disabled,
       ]}>
-      <Text style={styles.primaryText}>{label}</Text>
+      <View style={styles.primaryContent}>
+        {icon}
+        <Text style={styles.primaryText}>{label}</Text>
+      </View>
     </Pressable>
   );
 }
@@ -59,6 +63,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 16,
   },
+  primaryContent: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   primaryText: { color: colors.onAccent, fontFamily: fonts.semibold, fontSize: 16 },
   secondary: {
     minHeight: touch.min,

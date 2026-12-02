@@ -30,3 +30,25 @@ export function adviceTitle(advice: Pick<AdviceRow, 'ruleId' | 'dataJson'>): str
   }
   return TITLES[advice.ruleId] ?? 'Consejo';
 }
+
+/** Acción principal de cada regla (el link junto a "Descartar"). */
+export function adviceAction(advice: Pick<AdviceRow, 'ruleId' | 'snapshotId'>): { label: string; href: string } | null {
+  switch (advice.ruleId) {
+    case 'C01':
+    case 'C08':
+      return { label: 'Ver meta', href: '/metas' };
+    case 'C02':
+    case 'C04':
+    case 'C09':
+      return { label: 'Ver deudas', href: '/datos/deudas' };
+    case 'C03':
+      return advice.snapshotId ? { label: 'Ver resumen', href: `/cierre/resumen?id=${advice.snapshotId}` } : null;
+    case 'C05':
+      return { label: 'Ver provisiones', href: '/datos/gastos' };
+    case 'C06':
+    case 'C07':
+      return { label: 'Ver cuentas', href: '/datos/cuentas' };
+    default:
+      return null;
+  }
+}
