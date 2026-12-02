@@ -60,6 +60,7 @@ describe('¿Lo compro? (M8)', () => {
     const r = ok(evaluatePurchase(ctx, { price: { amount: 100_000, currency: 'COP' }, payment: { method: 'contado' }, kind: 'necesidad' }));
     expect(r.light).toBe('rojo');
     expect(r.nearProvisions).toHaveLength(1);
+    expect(r.texts.reasons).toContain('Se viene SOAT el 20 dic 2026 y te faltan $600.000.');
   });
 
   test('amarillo si retrasa la meta prioritaria más de 4 semanas', () => {
@@ -68,6 +69,7 @@ describe('¿Lo compro? (M8)', () => {
     const r = ok(evaluatePurchase(ctx, { price: { amount: 600_000, currency: 'COP' }, payment: { method: 'contado' }, kind: 'gusto' }));
     expect(r.delayWeeks).toBeCloseTo(5.196, 3);
     expect(r.light).toBe('amarillo');
+    expect(r.texts.reasons).toContain('Retrasa tu meta Viaje a Japón ~5 semanas.');
   });
 
   test('verde si nada aplica', () => {
