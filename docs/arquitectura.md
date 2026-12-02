@@ -183,6 +183,16 @@ Decisiones tomadas al implementar `src/domain`, donde el diseño funcional no er
 | Resumen | Se recalcula desde los snapshots (no se guarda): ver un cierre viejo usa los ingresos y gastos registrados hoy |
 | TRM | `datos.gov.co` dataset `32sa-8pi3` (la vigencia más reciente), timeout de 8 s, caché de 24 h en el ajuste `trmCache`. Si falla: la caché o la TRM del último snapshot, marcada "sin actualizar" y editable. Solo se pide si hay cuentas o deudas en USD |
 
+#### 4.1.4 Precisiones de consejos, Inicio y metas (fase 4)
+
+| Tema | Regla implementada |
+|---|---|
+| Consejos activos | Cada corrida del motor sincroniza por `advice.key`: el consejo que sigue vigente conserva su fila y su estado (vuelve a `nuevo` si sube de severidad), el nuevo se crea y el que dejó de cumplirse queda `resuelto` |
+| Corrida semanal | Al abrir Inicio, si pasaron 7 días desde la última corrida (ajuste `adviceRunAt`), el motor vuelve a correr con la fecha de hoy contra el último snapshot. El cierre también actualiza `adviceRunAt` |
+| Datos faltantes | Inicio agrupa las reglas bloqueadas por dato faltante: "Completa {dato} para activar este análisis" (o "N análisis") |
+| Aporte recurrente | Lo aportado en cada cierre = aporte registrado en las cuentas asociadas; si no hay y la cuenta no es volátil, la subida del saldo. El último cierre cuenta para el mes actual hasta que toca el siguiente; desde ese día la meta vuelve a PENDIENTE |
+| Prioridad de metas | Se cambia con los botones subir y bajar del modo "Ordenar" en la pestaña Metas, en vez de arrastrar: es accesible y no necesita dependencias nuevas |
+
 ### 4.2 `application/` — casos de uso
 Cada caso de uso es una función `async` que coordina repositorios, dominio y servicios:
 

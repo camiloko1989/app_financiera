@@ -14,11 +14,14 @@ const TONE: Record<AdviceRow['severity'], Tone> = { alta: 'danger', media: 'warn
 export function AdviceCard({
   advice,
   isNew,
+  primary,
   onDismiss,
 }: {
   advice: AdviceRow;
   /** badge "NUEVO · {severidad}" del resumen del cierre */
   isNew?: boolean;
+  /** acción principal ("Ver meta", "Ver deudas") */
+  primary?: { label: string; onPress: () => void };
   onDismiss?: () => void;
 }) {
   const severity = SEVERITY_LABEL[advice.severity];
@@ -31,7 +34,12 @@ export function AdviceCard({
         </Text>
       </View>
       <Text style={styles.body}>{advice.message}</Text>
-      {onDismiss ? <TextButton label="Descartar" onPress={onDismiss} /> : null}
+      {primary || onDismiss ? (
+        <View style={styles.actions}>
+          {primary ? <TextButton label={primary.label} onPress={primary.onPress} /> : null}
+          {onDismiss ? <TextButton label="Descartar" onPress={onDismiss} /> : null}
+        </View>
+      ) : null}
     </Card>
   );
 }
@@ -40,4 +48,5 @@ const styles = StyleSheet.create({
   header: { gap: space.sm },
   title: { ...typography.cardTitle, color: colors.text },
   body: { ...typography.body, color: colors.textBody },
+  actions: { flexDirection: 'row', gap: space.xl },
 });

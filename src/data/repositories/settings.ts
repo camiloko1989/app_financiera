@@ -16,6 +16,8 @@ export interface AppSettings extends Settings {
   onboardingCompleted: boolean;
   /** última TRM traída de la API (caché de 24 h) */
   trmCache: TrmCache | null;
+  /** última vez que corrió el motor de consejos (ISO 'YYYY-MM-DD'); corre al cerrar y cada semana */
+  adviceRunAt: string | null;
 }
 
 export interface TrmCache {
@@ -35,6 +37,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   monthCloseRetryDays: 2,
   onboardingCompleted: false,
   trmCache: null,
+  adviceRunAt: null,
 };
 
 export type SettingKey = keyof AppSettings;

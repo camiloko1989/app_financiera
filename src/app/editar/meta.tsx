@@ -1,4 +1,4 @@
-// Alta y edición básica de metas para el onboarding. El detalle completo llega en la fase 4.
+// Alta y edición de metas (onboarding, Ajustes y la pestaña Metas).
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -85,10 +85,14 @@ export default function MetaScreen() {
         currency="COP"
         hint={kind === 'acumular' ? 'Con él calculamos cuándo llegas.' : undefined}
       />
-      {kind === 'acumular' && accounts.length ? (
+      {accounts.length ? (
         <View style={{ gap: 12 }}>
           <SectionLabel>Cuentas de la meta</SectionLabel>
-          <Hint>El avance es la suma de los saldos de estas cuentas.</Hint>
+          <Hint>
+            {kind === 'acumular'
+              ? 'El avance es la suma de los saldos de estas cuentas.'
+              : 'Donde haces el aporte: con lo que registres en el cierre sabemos si lo cumpliste.'}
+          </Hint>
           <Card>
             {accounts.map((a) => (
               <SwitchRow key={a.id} label={a.name} value={linked.includes(a.id)} onValueChange={(on) => toggle(a.id, on)} />

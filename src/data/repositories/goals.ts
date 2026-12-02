@@ -100,3 +100,15 @@ export function ensureEmergencyGoal(db: AppDb): GoalRow {
       .get();
   });
 }
+
+/** Nueva prioridad de las metas: la primera de `orderedIds` queda 1. Las que no estén conservan su orden detrás. */
+export function setGoalOrder(db: AppDb, orderedIds: number[]): void {
+  db.transaction((tx) => {
+    const rest = listGoals(tx)
+      .map((g) => g.id)
+      .filter((id) => !orderedIds.includes(id));
+    [...orderedIds, ...rest].forEach((id, i) => {
+      tx.update(goal).set({ priority: i + 1 }).where(eq(goal.id, id)).run();
+    });
+  });
+}

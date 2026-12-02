@@ -130,3 +130,33 @@ export function priorityGoal(ctx: FinancialContext): Goal | undefined {
   if (priorityGoalId != null) return ctx.goals.find((g) => g.id === priorityGoalId);
   return goalsByPriority(ctx).find((g) => !isGoalMet(ctx, g));
 }
+
+/**
+ * Lo aportado a una meta en cada cierre (uno por snapshot desde el segundo), en COP.
+ * Por cuenta asociada cuenta el aporte registrado en el cierre; si no hay y la cuenta no es
+ * volátil, la subida del saldo (en una volátil la subida puede ser rendimiento, no aporte).
+ */
+export function goalContributionHistory(ctx: FinancialContext, goal: Goal): number[] {
+  const ids = new Set(goal.accountIds ?? []);
+  if (ids.size === 0) return [];
+  const accs = new Map(ctx.accounts.map((a) => [a.id, a]));
+  const history: number[] = [];
+  for (let i = 1; i < ctx.snapshots.length; i++) {
+    const prev = new Map(ctx.snapshots[i - 1].accounts.map((b) => [b.accountId, b.balance]));
+    const snap = ctx.snapshots[i];
+    let total = 0;
+    for (const b of snap.accounts) {
+      const a = accs.get(b.accountId);
+      if (!a || !ids.has(a.id)) continue;
+      const amount =
+        b.contribution != null
+          ? b.contribution
+          : a.liquidity === 'volatil'
+            ? 0
+            : Math.max(0, b.balance - (prev.get(a.id) ?? b.balance));
+      total += amountToCop(amount, a.currency, snap.trmCents);
+    }
+    history.push(Math.round(total));
+  }
+  return history;
+}
