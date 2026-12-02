@@ -475,6 +475,6 @@ Una ruta por entidad, con `?id=` para editar y sin él para crear: `miembro`, `i
 | Detalle de meta con historial de aportes | Baja (la edición y "Nueva meta" usan el formulario `/editar/meta` desde la fase 4) |
 | Registrar gasto (hoja desde el Resumen) | Hecho en la fase 3 como formulario en línea dentro del Resumen |
 | Umbrales avanzados | Baja |
-| Chat de "¿Lo compro?" | Baja, fase 7 |
+| Chat de "¿Lo compro?" | Hecho en la fase 7, dentro de la misma pantalla |
 | Bloqueo con huella o PIN | Media, fase 8 |
 | Modo oscuro | Baja |

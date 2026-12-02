@@ -62,6 +62,15 @@ export default function AjustesScreen() {
       </View>
 
       <AdviceSettings />
+      <Card padded={false}>
+        <ListRow
+          label="Asistente con IA"
+          detail="Consejos en lenguaje natural y preguntas sobre compras"
+          value={settings.llmProxyUrl ? (settings.llmEnabled ? 'Activo' : 'Pausado') : 'Sin conectar'}
+          onPress={() => router.push('/datos/asistente')}
+          last
+        />
+      </Card>
 
       <View style={{ gap: 12 }}>
         <SectionLabel>Mis datos</SectionLabel>

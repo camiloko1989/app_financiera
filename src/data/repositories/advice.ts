@@ -69,10 +69,12 @@ export function syncActiveAdvice(db: AppDb, snapshotId: number, results: AdviceR
       if (prev) {
         active.delete(r.key);
         const escalated = SEVERITY_RANK[r.severity] > SEVERITY_RANK[prev.severity];
+        // con otros números la redacción del LLM ya no sirve
+        const changed = prev.dataJson !== values.dataJson || prev.message !== values.message;
         rows.push(
           tx
             .update(advice)
-            .set({ ...values, status: escalated ? 'nuevo' : prev.status })
+            .set({ ...values, status: escalated ? 'nuevo' : prev.status, ...(changed ? { llmMessage: null } : {}) })
             .where(eq(advice.id, prev.id))
             .returning()
             .get(),
@@ -93,3 +95,20 @@ export function dismissAdvice(db: AppDb, id: number, now = new Date()): void {
     .where(and(eq(advice.id, id), inArray(advice.status, [...ACTIVE])))
     .run();
 }
+
+/**
+ * Guarda la redacción natural del LLM de un consejo, solo si sus datos siguen siendo los que
+ * se enviaron (`dataJson`). Devuelve true si la guardó.
+ */
+export function setAdviceLlmMessage(db: AppDb, id: number, text: string, dataJson: string): boolean {
+  const updated = db
+    .update(advice)
+    .set({ llmMessage: text })
+    .where(and(eq(advice.id, id), eq(advice.dataJson, dataJson)))
+    .returning({ id: advice.id })
+    .all();
+  return updated.length > 0;
+}
+
+/** Texto que se muestra: la redacción del LLM si existe, si no el mensaje modelo. */
+export const adviceText = (a: Pick<AdviceRow, 'message' | 'llmMessage'>): string => a.llmMessage ?? a.message;

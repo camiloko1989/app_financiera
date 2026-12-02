@@ -1,0 +1,1 @@
+ALTER TABLE `advice` ADD `llm_message` text;

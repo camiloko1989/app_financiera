@@ -1,0 +1,11 @@
+# Proxy del LLM (docs/arquitectura.md §7).
+# Secretos (no van aquí):  npx wrangler secret put ANTHROPIC_API_KEY
+#                          npx wrangler secret put APP_TOKENS
+name = "app-financiera-proxy"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+MODEL = "claude-haiku-5-5"
+RATE_LIMIT_PER_HOUR = "60"
