@@ -14,6 +14,17 @@ export interface AppSettings extends Settings {
   monthCloseRetryDays: number;
   /** el asistente inicial ya terminó */
   onboardingCompleted: boolean;
+  /** última TRM traída de la API (caché de 24 h) */
+  trmCache: TrmCache | null;
+}
+
+export interface TrmCache {
+  /** centavos de peso por USD */
+  cents: number;
+  /** fecha de vigencia de la TRM (ISO) */
+  date: string;
+  /** cuándo se trajo (ISO con hora) */
+  fetchedAt: string;
 }
 
 export const DEFAULT_APP_SETTINGS: AppSettings = {
@@ -23,6 +34,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   monthCloseDay: 8,
   monthCloseRetryDays: 2,
   onboardingCompleted: false,
+  trmCache: null,
 };
 
 export type SettingKey = keyof AppSettings;

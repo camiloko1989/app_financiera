@@ -70,6 +70,13 @@ describe('metas (M6)', () => {
     expect(p.monthsLate).toBeGreaterThan(40);
   });
 
+  test('unos días después de la fecha objetivo cuenta como 1 mes tarde', () => {
+    const p = goalProgress(ctx, { ...goals[1], targetDate: '2031-12-01' });
+    if (p.kind !== 'acumular') throw new Error('tipo');
+    expect(p.status).toBe('atrasada');
+    expect(p.monthsLate).toBe(1);
+  });
+
   test('fondo de emergencia: avance = liquidez, objetivo de los ajustes, BAJO MÍNIMO', () => {
     const p = goalProgress(ctx, goals[0]);
     if (p.kind !== 'acumular') throw new Error('tipo');

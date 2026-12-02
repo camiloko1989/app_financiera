@@ -88,7 +88,8 @@ export function goalProgress(ctx: FinancialContext, goal: Goal): GoalProgress {
     if (projectedDate === null) late = true;
     else if (isAfter(projectedDate, goal.targetDate)) {
       late = true;
-      monthsLate = monthsBetween(goal.targetDate, projectedDate);
+      // unos días tarde dentro del mismo mes cuenta como 1 mes, no como "0 meses tarde"
+      monthsLate = Math.max(1, monthsBetween(goal.targetDate, projectedDate));
     }
   }
 

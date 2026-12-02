@@ -473,7 +473,7 @@ Una ruta por entidad, con `?id=` para editar y sin él para crear: `miembro`, `i
 | Pantalla | Prioridad |
 |---|---|
 | Detalle y edición de meta + "Nueva meta" | Media, fase 4 |
-| Registrar gasto (hoja desde el Resumen) | Media, fase 3 |
+| Registrar gasto (hoja desde el Resumen) | Hecho en la fase 3 como formulario en línea dentro del Resumen |
 | Umbrales avanzados | Baja |
 | Chat de "¿Lo compro?" | Baja, fase 7 |
 | Bloqueo con huella o PIN | Media, fase 8 |

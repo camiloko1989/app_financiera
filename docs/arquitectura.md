@@ -167,6 +167,22 @@ Decisiones tomadas al implementar `src/domain`, donde el diseño funcional no er
 | Ajustes | Tabla `setting` clave → JSON; lo que no está guardado toma el default. Claves de app además del dominio: `monthCloseDay`, `monthCloseRetryDays`, `onboardingCompleted` |
 | Refresco de la UI | `useDbQuery` vuelve a leer con cada cambio de la base (`addDatabaseChangeListener`) |
 
+#### 4.1.3 Precisiones del cierre de mes (fase 3)
+
+| Tema | Regla implementada |
+|---|---|
+| Próximo cierre | El primer día configurado (1–28) que quede al menos 7 días después del último snapshot. Un cierre el 5 de dic con día 8 cuenta para diciembre: el próximo es el 8 de ene. El snapshot del onboarding cuenta como punto de partida |
+| Recordatorios | Notificaciones locales a las 9:00 del día del cierre y, si no se hace, cada N días de reintento. Se dejan 3 programadas y se reprograman al abrir la app, al cerrar un mes o al cambiar el día o el reintento. Tocar la notificación abre `/cierre` |
+| Un cierre por día | Si ya hay un snapshot con la fecha de hoy no se crea otro (el periodo sería de 0 días); la pantalla ofrece ver el resumen |
+| Saldos del cierre | Se guardan todas las cuentas y deudas activas; las que no se tocan conservan el saldo anterior. Montos ≥ 0; un cambio de más de ±50% pide confirmar en línea |
+| Aporte de cuentas volátiles | Sugerido con Σ aportes mensuales de las metas asociadas a la cuenta |
+| Ingresos y presupuesto del periodo | Ingreso mensual del miembro principal y su presupuesto (su parte de los compartidos + sus personales), sin escalar por la duración del periodo |
+| Ahorro planeado (C03) | Σ aportes mensuales de las metas activas; sin aportes, C03 queda bloqueada |
+| Consejos | Cada cierre deja como `resuelto` los consejos activos anteriores y guarda todos los que pasan el enfriamiento (columna `advice.key`, migración 0002). Inicio muestra hasta `maxVisibleAdvice` |
+| Gastos grandes | Tabla `big_expense` por snapshot. Explican parte de la desviación: el resumen muestra lo explicado y lo que queda sin explicar |
+| Resumen | Se recalcula desde los snapshots (no se guarda): ver un cierre viejo usa los ingresos y gastos registrados hoy |
+| TRM | `datos.gov.co` dataset `32sa-8pi3` (la vigencia más reciente), timeout de 8 s, caché de 24 h en el ajuste `trmCache`. Si falla: la caché o la TRM del último snapshot, marcada "sin actualizar" y editable. Solo se pide si hay cuentas o deudas en USD |
+
 ### 4.2 `application/` — casos de uso
 Cada caso de uso es una función `async` que coordina repositorios, dominio y servicios:
 
