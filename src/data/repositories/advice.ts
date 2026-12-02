@@ -1,7 +1,7 @@
 // Consejos generados por el motor (M7) y su estado.
 import { and, desc, eq, inArray } from 'drizzle-orm';
 
-import type { AdviceResult } from '@/domain/advice/rule';
+import { SEVERITY_RANK, type AdviceResult } from '@/domain/advice/rule';
 import type { DismissedAdvice } from '@/domain/advice/engine';
 
 import { advice } from '../schema';
@@ -37,31 +37,53 @@ export function listDismissedAdvice(db: AppDb): DismissedAdvice[] {
 }
 
 /**
- * Reemplaza los consejos activos por los de un cierre nuevo: los anteriores quedan
- * `resuelto` (si el problema sigue, el cierre nuevo lo vuelve a generar).
+ * Deja como activos exactamente los consejos de `results` (RF M7):
+ * - el que ya estaba activo con la misma clave se actualiza (conserva su estado, salvo que
+ *   suba de severidad: entonces vuelve a `nuevo`);
+ * - el que no estaba se crea como `nuevo`;
+ * - el activo que ya no se dispara queda `resuelto`.
+ * Todos quedan asociados a `snapshotId`. Devuelve las filas en el orden de `results`.
  */
-export function replaceActiveAdvice(db: AppDb, snapshotId: number, results: AdviceResult[]): AdviceRow[] {
+export function syncActiveAdvice(db: AppDb, snapshotId: number, results: AdviceResult[]): AdviceRow[] {
   return db.transaction((tx) => {
-    tx.update(advice)
-      .set({ status: 'resuelto' })
-      .where(inArray(advice.status, [...ACTIVE]))
-      .run();
-    if (results.length === 0) return [];
-    return tx
-      .insert(advice)
-      .values(
-        results.map((r) => ({
-          ruleId: r.ruleId,
-          key: r.key,
-          snapshotId,
-          severity: r.severity,
-          impactCop: Math.round(r.impactCop),
-          dataJson: JSON.stringify(r.data),
-          message: r.fallbackMessage,
-        })),
-      )
-      .returning()
-      .all();
+    const active = new Map(
+      tx
+        .select()
+        .from(advice)
+        .where(inArray(advice.status, [...ACTIVE]))
+        .all()
+        .map((a) => [a.key || a.ruleId, a]),
+    );
+    const rows: AdviceRow[] = [];
+    for (const r of results) {
+      const values = {
+        ruleId: r.ruleId,
+        key: r.key,
+        snapshotId,
+        severity: r.severity,
+        impactCop: Math.round(r.impactCop),
+        dataJson: JSON.stringify(r.data),
+        message: r.fallbackMessage,
+      };
+      const prev = active.get(r.key);
+      if (prev) {
+        active.delete(r.key);
+        const escalated = SEVERITY_RANK[r.severity] > SEVERITY_RANK[prev.severity];
+        rows.push(
+          tx
+            .update(advice)
+            .set({ ...values, status: escalated ? 'nuevo' : prev.status })
+            .where(eq(advice.id, prev.id))
+            .returning()
+            .get(),
+        );
+      } else {
+        rows.push(tx.insert(advice).values(values).returning().get());
+      }
+    }
+    const gone = [...active.values()].map((a) => a.id);
+    if (gone.length) tx.update(advice).set({ status: 'resuelto' }).where(inArray(advice.id, gone)).run();
+    return rows;
   });
 }
 

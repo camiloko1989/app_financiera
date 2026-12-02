@@ -343,9 +343,9 @@ flowchart LR
 | `acumular` | Avance / objetivo, fecha objetivo, `ProgressBar` 8 px, línea de proyección | `BAJO MÍNIMO` (danger, solo fondo de emergencia) · `ATRASADA` (warning) · `EN CAMINO` (success) · `CUMPLIDA` (success) |
 | `aporte_recurrente` | Monto mensual, estado del mes actual | `PENDIENTE` (neutral) · `CUMPLIDO` (success) |
 
-- Tocar una tarjeta abre el detalle y la edición (pantalla pendiente de diseñar).
+- Tocar una tarjeta abre el formulario de la meta (`/editar/meta`); el detalle con historial sigue pendiente.
 - "+ Nueva" abre el formulario de meta (pendiente de diseñar).
-- Las tarjetas se pueden reordenar con presión larga + arrastre para cambiar la prioridad.
+- "Ordenar" muestra botones subir y bajar (44×44) en cada tarjeta para cambiar la prioridad.
 
 ---
 
@@ -472,7 +472,7 @@ Una ruta por entidad, con `?id=` para editar y sin él para crear: `miembro`, `i
 
 | Pantalla | Prioridad |
 |---|---|
-| Detalle y edición de meta + "Nueva meta" | Media, fase 4 |
+| Detalle de meta con historial de aportes | Baja (la edición y "Nueva meta" usan el formulario `/editar/meta` desde la fase 4) |
 | Registrar gasto (hoja desde el Resumen) | Hecho en la fase 3 como formulario en línea dentro del Resumen |
 | Umbrales avanzados | Baja |
 | Chat de "¿Lo compro?" | Baja, fase 7 |

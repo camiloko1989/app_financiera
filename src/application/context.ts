@@ -1,5 +1,6 @@
 // Arma el FinancialContext del dominio a partir de la base (docs/arquitectura.md §4.2).
 import {
+  getSetting,
   getSettings,
   listAccounts,
   listDebts,
@@ -12,6 +13,8 @@ import {
   listSnapshotsWithBalances,
   type AppDb,
 } from '@/data/repositories';
+import { goalContributionHistory } from '@/domain/goals';
+import { isCloseDue } from '@/domain/month-close';
 import type { FinancialContext } from '@/domain/types';
 
 const opt = <T>(v: T | null | undefined): T | undefined => v ?? undefined;
@@ -105,4 +108,46 @@ export function loadFinancialContext(
       debts: s.debts.map((b) => ({ debtId: b.debtId, balance: b.balance })),
     })),
   };
+}
+
+/** Ahorro planeado del periodo para C03: Σ aportes mensuales de las metas. */
+export function plannedSavings(ctx: FinancialContext): number | undefined {
+  const total = ctx.goals.reduce((s, g) => s + (g.monthlyContribution ?? 0), 0);
+  return total > 0 ? total : undefined;
+}
+
+/**
+ * Aportes de las metas recurrentes: el último cierre cuenta para el periodo actual hasta que
+ * toca el siguiente; desde ese día el periodo empieza en cero (PENDIENTE).
+ */
+function withRecurringContributions(ctx: FinancialContext, closeDay: number): FinancialContext {
+  const latest = ctx.snapshots.at(-1);
+  if (!latest) return ctx;
+  const periodClosed = !isCloseDue(latest.date, closeDay, ctx.asOf);
+  return {
+    ...ctx,
+    goals: ctx.goals.map((g) => {
+      if (g.kind !== 'aporte_recurrente') return g;
+      const history = goalContributionHistory(ctx, g);
+      return periodClosed && history.length
+        ? { ...g, contributedThisPeriod: history.at(-1), contributionHistory: history.slice(0, -1) }
+        : { ...g, contributedThisPeriod: 0, contributionHistory: history };
+    }),
+  };
+}
+
+/**
+ * Contexto completo para los casos de uso: el de la base más lo que solo conoce application
+ * (ahorro planeado, aportes de las metas recurrentes). `upToSnapshotId` corta el historial
+ * para ver un cierre viejo.
+ */
+export function contextFor(db: AppDb, opts: { asOf?: string; upToSnapshotId?: number } = {}): FinancialContext {
+  const base = loadFinancialContext(db, { asOf: opts.asOf });
+  let snapshots = base.snapshots;
+  if (opts.upToSnapshotId !== undefined) {
+    const idx = snapshots.findIndex((s) => s.id === opts.upToSnapshotId);
+    if (idx >= 0) snapshots = snapshots.slice(0, idx + 1);
+  }
+  const ctx = withRecurringContributions({ ...base, snapshots }, getSetting(db, 'monthCloseDay'));
+  return { ...ctx, plannedSavings: plannedSavings(ctx) };
 }

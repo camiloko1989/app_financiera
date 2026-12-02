@@ -9,22 +9,21 @@ import {
   listAdviceForSnapshot,
   listBigExpenses,
   listDebts,
-  listDismissedAdvice,
   listGoals,
-  replaceActiveAdvice,
+  syncActiveAdvice,
+  updateSetting,
   type AdviceRow,
   type AppDb,
   type BigExpenseRow,
   type SnapshotRow,
 } from '@/data/repositories';
-import { bySeverityThenImpact, isInCooldown, runAdvice } from '@/domain/advice/engine';
-import { ALL_RULES } from '@/domain/advice/rules';
 import { primaryIncome } from '@/domain/advice/rules/helpers';
 import { primaryMonthlyBudget } from '@/domain/household';
 import { inferSpending, type InferredSpending } from '@/domain/spending';
-import type { Currency, DebtDirection, DebtKind, FinancialContext, Liquidity } from '@/domain/types';
+import type { Currency, DebtDirection, DebtKind, Liquidity } from '@/domain/types';
 
-import { loadFinancialContext, todayIso } from './context';
+import { freshAdvice } from './advice';
+import { contextFor, todayIso } from './context';
 
 export interface DraftAccount {
   id: number;
@@ -109,24 +108,6 @@ export interface MonthCloseInput {
 
 export class MonthCloseError extends Error {}
 
-/** Ahorro planeado del periodo para C03: Σ aportes mensuales de las metas. */
-export function plannedSavings(ctx: FinancialContext): number | undefined {
-  const total = ctx.goals.reduce((s, g) => s + (g.monthlyContribution ?? 0), 0);
-  return total > 0 ? total : undefined;
-}
-
-/** Contexto con los datos que solo conoce application (ahorro planeado). */
-export function contextFor(db: AppDb, opts: { asOf?: string; upToSnapshotId?: number } = {}): FinancialContext {
-  const base = loadFinancialContext(db, { asOf: opts.asOf });
-  let snapshots = base.snapshots;
-  if (opts.upToSnapshotId !== undefined) {
-    const idx = snapshots.findIndex((s) => s.id === opts.upToSnapshotId);
-    if (idx >= 0) snapshots = snapshots.slice(0, idx + 1);
-  }
-  const ctx = { ...base, snapshots };
-  return { ...ctx, plannedSavings: plannedSavings(ctx) };
-}
-
 export interface MonthCloseResult {
   snapshot: SnapshotRow;
   advice: AdviceRow[];
@@ -162,13 +143,10 @@ export function completeMonthClose(db: AppDb, input: MonthCloseInput, today = to
 
   return db.transaction((tx) => {
     const snapshot = insertSnapshot(tx, { date: today, trmCents, accounts, debts });
-    const ctx = contextFor(tx, { asOf: today });
-    const history = listDismissedAdvice(tx);
     // Se guardan todos los que pasan el enfriamiento; Inicio muestra hasta maxVisibleAdvice.
-    const fresh = runAdvice(ctx, ALL_RULES, history)
-      .triggered.filter((a) => !isInCooldown(a, history, today, ctx.settings.adviceCooldownDays))
-      .sort(bySeverityThenImpact);
-    const advice = replaceActiveAdvice(tx, snapshot.id, fresh);
+    const { fresh } = freshAdvice(tx, contextFor(tx, { asOf: today }));
+    const advice = syncActiveAdvice(tx, snapshot.id, fresh);
+    updateSetting(tx, 'adviceRunAt', today);
     return { snapshot, advice };
   });
 }
