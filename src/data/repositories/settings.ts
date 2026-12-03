@@ -22,6 +22,10 @@ export interface AppSettings extends Settings {
   llmProxyUrl: string | null;
   /** usar la redacción natural del LLM cuando hay proxy configurado */
   llmEnabled: boolean;
+  /** pedir huella o PIN del dispositivo al abrir la app (fase 8) */
+  lockEnabled: boolean;
+  /** fecha y hora (ISO) del último backup exportado */
+  lastBackupAt: string | null;
 }
 
 export interface TrmCache {
@@ -44,6 +48,8 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   adviceRunAt: null,
   llmProxyUrl: null,
   llmEnabled: true,
+  lockEnabled: false,
+  lastBackupAt: null,
 };
 
 export type SettingKey = keyof AppSettings;

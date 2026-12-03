@@ -1,0 +1,45 @@
+# Onboarding mínimo (M1, CA: 1 ingreso, 1 cuenta, 1 obligación). Deja la app en Inicio.
+# El saldo es bajo a propósito: el colchón queda bajo el mínimo y aparece el consejo C01.
+appId: co.appfinanciera
+---
+- launchApp:
+    clearState: true
+- tapOn: "Empezar"
+
+# Paso 1 · Hogar
+- tapOn: "+ Agregar miembro"
+- tapOn: "Nombre"
+- inputText: "Camilo"
+- tapOn: "Monto"
+- inputText: "8000000"
+- hideKeyboard
+- tapOn: "Guardar"
+- tapOn: "Siguiente"
+
+# Paso 2 · Cuentas
+- tapOn: "+ Agregar cuenta"
+- tapOn: "Nombre"
+- inputText: "Nequi"
+- tapOn: "Saldo de hoy"
+- inputText: "3000000"
+- hideKeyboard
+- tapOn: "Guardar"
+- tapOn: "Siguiente"
+
+# Paso 3 · Deudas (se salta)
+- tapOn: "Siguiente"
+
+# Paso 4 · Gastos fijos
+- tapOn: "+ Agregar obligación"
+- tapOn: "Concepto"
+- inputText: "Arriendo"
+- tapOn: "Monto"
+- inputText: "2500000"
+- hideKeyboard
+- tapOn: "Guardar"
+- tapOn: "Siguiente"
+
+# Paso 5 · Metas (se salta) y paso 6 · Ajustes
+- tapOn: "Siguiente"
+- tapOn: "Terminar"
+- assertVisible: "Hola, Camilo"

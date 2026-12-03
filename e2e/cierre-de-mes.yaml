@@ -1,0 +1,20 @@
+# Cierre de mes → Resumen → Inicio (M5).
+# El onboarding crea el snapshot de hoy y solo hay un cierre por día: en ese caso la pantalla
+# ofrece "Ver el resumen". Con datos de otro día se guarda un cierre nuevo.
+appId: co.appfinanciera
+---
+- runFlow: subflows/onboarding-minimo.yaml
+- tapOn: "Hacer cierre"
+- runFlow:
+    when:
+      visible: "Guardar y ver resumen"
+    commands:
+      - tapOn: "Guardar y ver resumen"
+- runFlow:
+    when:
+      visible: "Ver el resumen"
+    commands:
+      - tapOn: "Ver el resumen"
+- assertVisible: "Listo, ir al inicio"
+- tapOn: "Listo, ir al inicio"
+- assertVisible: "Hola, Camilo"
