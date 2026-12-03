@@ -213,6 +213,8 @@ export const purchaseQuery = sqliteTable('purchase_query', {
   // 'contado' o el id de la deuda (tarjeta o crédito) como texto
   paymentMethod: text('payment_method').notNull(),
   installments: integer('installments'),
+  // a plazo sin intereses (promoción de la tarjeta)
+  interestFree: integer('interest_free', { mode: 'boolean' }).notNull().default(false),
   kind: text('kind', { enum: PURCHASE_KINDS }).notNull(),
   resultJson: text('result_json').notNull(),
   createdAt: createdAt(),

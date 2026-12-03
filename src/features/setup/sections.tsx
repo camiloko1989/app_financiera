@@ -1,4 +1,4 @@
-// Listas de datos del hogar. Se usan en los pasos del onboarding y en Ajustes.
+// Listas de datos del hogar. Se usan en los pasos del onboarding y en la pestaña Mis datos.
 import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 

@@ -29,6 +29,13 @@
       "when": 1796250014929,
       "tag": "0003_redaccion_llm",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796263238980,
+      "tag": "0004_compra_sin_intereses",
+      "breakpoints": true
     }
   ]
 }

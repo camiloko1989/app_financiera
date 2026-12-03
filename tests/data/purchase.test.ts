@@ -109,6 +109,17 @@ describe('historial', () => {
     expect(listPurchaseHistory(db)).toEqual([]);
   });
 
+  test('la opción sin intereses se guarda y se vuelve a cargar', () => {
+    const { rappi } = seed();
+    const ctx = getPurchaseSetup(db, TODAY).ctx!;
+    const input: PurchaseInput = {
+      ...rappi12(rappi.id, 'gusto'),
+      payment: { method: 'credito', debtId: rappi.id, installments: 6, interestFree: true },
+    };
+    savePurchaseQuery(db, input, evaluate(ctx, input));
+    expect(listPurchaseHistory(db)[0]).toMatchObject({ input, result: { interest: 0 } });
+  });
+
   test('no guarda una evaluación sin tasa', () => {
     const { nu } = seed();
     const ctx = getPurchaseSetup(db, TODAY).ctx!;

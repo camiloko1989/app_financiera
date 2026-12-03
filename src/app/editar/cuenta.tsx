@@ -5,7 +5,7 @@ import { defaultCountsAsLiquidity, deleteAccount, needsTrm, saveAccount } from '
 import { db } from '@/data/db';
 import { getAccount, getPrimaryMember, getSetting, latestAccountBalances } from '@/data/repositories';
 import { formatDateInput, parseDateInput } from '@/domain/dates';
-import { formatMoneyInput, parseMoneyInput } from '@/domain/money';
+import { formatMoneyInput, formatMoneyTyping, parseMoneyInput } from '@/domain/money';
 import type { Currency, Liquidity } from '@/domain/types';
 import { confirmDelete, FormScreen, MemberPicker, trySave, useIdParam } from '@/features/setup/form-kit';
 import { CURRENCY_OPTIONS, LIQUIDITY_HINT, LIQUIDITY_OPTIONS } from '@/features/setup/labels';
@@ -112,7 +112,7 @@ export default function CuentaScreen() {
         <TextField
           label="TRM de hoy (pesos por dólar)"
           value={trm}
-          onChangeText={setTrm}
+          onChangeText={(t) => setTrm(formatMoneyTyping(t, 'USD'))}
           prefix="$"
           keyboardType="decimal-pad"
           align="right"

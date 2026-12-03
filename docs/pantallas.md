@@ -44,7 +44,7 @@ export const touch  = { min: 44, primaryButton: 52, navItem: 48 };
 | Estilo | Tamaño / peso | Uso |
 |---|---|---|
 | `display` | 34 / 700, letterSpacing −0,5 | Monto principal (patrimonio, gasto del mes) |
-| `title` | 22 / 700 | Título de pestaña (Metas, Hogar, Ajustes) |
+| `title` | 22 / 700 | Título de pestaña (Metas, Hogar, Mis datos) |
 | `screenTitle` | 18 / 700 | Título de pantalla con botón de volver |
 | `metric` | 18 / 700 | Montos de las mini-tarjetas |
 | `section` | 17 / 700 | Encabezado de sección (Consejos) |
@@ -81,9 +81,9 @@ export const touch  = { min: 44, primaryButton: 52, navItem: 48 };
 | `AdviceCard` | `advice`, `onPrimary`, `onDismiss` | Badge de severidad + título + mensaje + 2 links |
 | `ListRow` | `label`, `value?`, `chevron?`, `onPress?` | Fila de Ajustes, mínimo 48 px |
 | `Stepper` | `value`, `min`, `max`, `onChange` | Botones − / + de 44×44 |
-| `BottomNav` | `active` | 4 pestañas: Inicio, Metas, Hogar, Ajustes |
+| `BottomNav` | `active` | 4 pestañas: Inicio, Metas, Hogar, Mis datos |
 
-Íconos: trazo de 2 px, 20–22 px (por ejemplo `lucide-react-native`: `Home`, `Target`, `Users`, `SlidersHorizontal`, `ShoppingCart`, `ChevronLeft`). Nada de emojis.
+Íconos: trazo de 2 px, 20–22 px (por ejemplo `lucide-react-native`: `Home`, `Target`, `Users`, `Wallet`, `Settings`, `ShoppingCart`, `ChevronLeft`). Nada de emojis.
 
 ---
 
@@ -95,8 +95,9 @@ flowchart LR
     I["Inicio<br/>/(tabs)/index"]
     M["Metas<br/>/(tabs)/metas"]
     H["Hogar<br/>/(tabs)/hogar"]
-    A["Ajustes<br/>/(tabs)/ajustes"]
+    D["Mis datos<br/>/(tabs)/finanzas"]
   end
+  A["Ajustes<br/>/ajustes"]
   C["Cierre de mes<br/>/cierre"]
   R["Resumen del cierre<br/>/cierre/resumen"]
   L["¿Lo compro?<br/>/lo-compro"]
@@ -108,12 +109,12 @@ flowchart LR
   R -- "Listo, ir al inicio" --> I
   I -- "¿Lo compro?" --> L
   I -- "Ver meta" --> M
-  H -- "cambiar reparto" --> A
-  A -- "Reparto de gastos" --> H
+  I -- "⚙️" --> A
+  H -- "cambiar reparto" --> P["Reparto<br/>/datos/reparto"]
   N(("Notificación<br/>día 8")) --> C
 ```
 
-- `Cierre de mes`, `Resumen` y `¿Lo compro?` se abren encima de las pestañas (stack) y **no** muestran la `BottomNav`.
+- `Cierre de mes`, `Resumen`, `¿Lo compro?` y `Ajustes` se abren encima de las pestañas (stack) y **no** muestran la `BottomNav`.
 - La notificación del día del cierre abre directamente `/cierre`.
 
 ---
@@ -149,7 +150,7 @@ flowchart LR
 │ ┌ ALTA · TC Rappi ──────────────────┐│
 │ ┌ MEDIA · Viaje a Japón ────────────┐│
 ├──────────────────────────────────────┤
-│  Inicio   Metas   Hogar   Ajustes    │
+│  Inicio   Metas   Hogar  Mis datos   │
 └──────────────────────────────────────┘
 ```
 
@@ -205,7 +206,7 @@ flowchart LR
 |---|---|
 | Barra de progreso | 50% en el paso 1 |
 | TRM | Precargada desde `refreshTrm()`; "Editar" abre un input numérico. Si la API falla: la última TRM guardada + aviso "TRM sin actualizar" |
-| Lista de cuentas | Una `MoneyInput` por cuenta activa, en el orden de Ajustes. Valor precargado = saldo anterior. Cuentas USD con prefijo `US$` |
+| Lista de cuentas | Una `MoneyInput` por cuenta activa, en el orden de Mis datos. Valor precargado = saldo anterior. Cuentas USD con prefijo `US$` |
 | Cuenta volátil (Trii) | Badge `VOLÁTIL` (warning) + `SegmentedControl` "¿Aportaste este mes?": `No` / `Sí, $X`. "Sí" abre un input del monto, sugerido con el aporte de la meta de inversiones |
 | Lista de deudas | `MoneyInput` por deuda activa (las dos direcciones: `debo` y `me_deben`, como Acreedores). Las deudas `me_deben` no se repiten en CUENTAS |
 | Footer fijo | `PrimaryButton` "Guardar y ver resumen" + caption |
@@ -334,7 +335,7 @@ flowchart LR
 │ │ $450.000 cada mes · aporte recurrente
 │ ┌ 4 · Aporte a inversiones  CUMPLIDO ┐│
 ├──────────────────────────────────────┤
-│  Inicio   Metas   Hogar   Ajustes    │
+│  Inicio   Metas   Hogar  Mis datos   │
 └──────────────────────────────────────┘
 ```
 
@@ -378,13 +379,13 @@ flowchart LR
 │ │ [ + Agregar gasto compartido ]   │ │
 │ └──────────────────────────────────┘ │
 ├──────────────────────────────────────┤
-│  Inicio   Metas   Hogar   Ajustes    │
+│  Inicio   Metas   Hogar  Mis datos   │
 └──────────────────────────────────────┘
 ```
 
 | Bloque | Datos / regla |
 |---|---|
-| Reparto | `SplitBar` + ingresos por miembro + %. "cambiar" → Ajustes › Reparto |
+| Reparto | `SplitBar` + ingresos por miembro + %. "cambiar" → `/datos/reparto` |
 | Balance | `pagado − leToca` del miembro principal. Positivo: "{otro} le debe $X a {principal}"; negativo, al revés; 0: "Están a paz y salvo". Tono `success` si está a paz y salvo o le deben al usuario; `warning` si el usuario debe |
 | Tabla Pagó / Le toca | Grid de 3 columnas alineado a la derecha |
 | Listas por pagador | Gastos compartidos agrupados por `payer_member_id`, ordenados de mayor a menor |
@@ -392,35 +393,53 @@ flowchart LR
 
 ---
 
-### 4.7 Ajustes — `src/app/(tabs)/ajustes.tsx`
-**Propósito:** todos los parámetros configurables (sección 5.0 del diseño funcional).
+### 4.7 Mis datos y Ajustes
+
+Los datos financieros y los ajustes de la app están separados: los datos se tocan seguido (sobre todo al
+cerrar el mes) y tienen pestaña propia; los ajustes se configuran una vez y se abren con el engranaje de Inicio.
+
+#### Mis datos — `src/app/(tabs)/finanzas.tsx`
+**Propósito:** ver y editar lo que la app sabe de las finanzas del hogar, sin pantallas intermedias.
+Reúsa las listas del onboarding (`src/features/setup/sections.tsx`).
+
+```
+┌──────────────────────────────────────┐
+│ Mis datos                            │
+│ MIEMBROS E INGRESOS                  │
+│ CUENTAS                              │
+│ │ Cuentas que cuentan       6 de 7 › ││
+│ DEUDAS            (con la tasa)      │
+│ OBLIGACIONES                         │
+│ GASTOS PRORRATEADOS                  │
+│ PROVISIONES                          │
+├──────────────────────────────────────┤
+│  Inicio   Metas   Hogar  Mis datos   │
+└──────────────────────────────────────┘
+```
+
+- Cada fila abre su formulario (`/editar/*`); cada lista termina en "+ Agregar…".
+- Las metas se editan en su pestaña; el reparto, desde Hogar ("cambiar").
+- "Cuentas que cuentan" (`account.counts_as_liquidity`) va junto a las cuentas.
+
+#### Ajustes — `src/app/ajustes.tsx` (stack, engranaje en Inicio)
+**Propósito:** los parámetros de la app (sección 5.0 del diseño funcional).
 **Caso de uso:** `getSettings()` / `updateSetting(key, value)` (se guarda al instante).
 
 ```
 ┌──────────────────────────────────────┐
-│ Ajustes                              │
+│ ‹ Ajustes                            │
 │ FONDO DE EMERGENCIA                  │
 │ │ Meses mínimos           [−] 4 [+] ││
 │ │ Calcular sobre                     ││
 │ │ [Gasto del hogar][  Mi parte  ]    ││
-│ │ Objetivo: $39,6M (4 × $9,9M)       ││
-│ │ Cuentas que cuentan       6 de 7 › ││
 │ CIERRE DE MES                        │
 │ │ Día del mes                    8 › ││
-│ │ Si no lo hago, recordar a los 2 días ›
-│ TARJETAS Y CRÉDITOS                  │
-│ │ TC Rappi            2,1% mensual › ││
-│ │ TC Nu              2,12% mensual › ││
-│ HOGAR                                │
-│ │ Reparto de gastos  Automático por… ││
 │ CONSEJOS                             │
 │ │ Máximo visibles                3 › ││
-│ │ Volver a mostrar descartados 60 días ›
-│ │ Umbrales avanzados               › ││
-│ DATOS                                │
-│ │ Backup en Google Drive Hace 2 días ›│
-├──────────────────────────────────────┤
-│  Inicio   Metas   Hogar   Ajustes    │
+│ │ Asistente con IA            Activo › │
+│ SEGURIDAD Y DATOS                    │
+│ │ Pedir huella o PIN al abrir   [ ] ││
+│ │ Backup cifrado       Hace 2 días › ││
 └──────────────────────────────────────┘
 ```
 
@@ -428,15 +447,17 @@ flowchart LR
 |---|---|---|---|
 | Fondo de emergencia | Meses mínimos | `Stepper` 1–12 | `emergencyMinMonths` |
 | | Calcular sobre | `SegmentedControl` | `emergencyBase` (`hogar` / `mi_parte`). Debajo, el objetivo recalculado en vivo |
-| | Cuentas que cuentan | `ListRow` → lista con interruptores | `account.counts_as_liquidity` |
 | Cierre de mes | Día del mes | `ListRow` → selector 1–28 | `monthCloseDay` |
 | | Recordar de nuevo | `ListRow` → selector 1–7 días | `monthCloseRetryDays` |
-| Tarjetas y créditos | una fila por tarjeta o crédito | `ListRow` → formulario de tasa (valor + EM/EA) | `debt.rate_bps`, `debt.rate_unit` |
-| Hogar | Reparto de gastos | `ListRow` → Automático / Manual (%) | `splitMode`, `splitManual` |
 | Consejos | Máximo visibles | selector 1–5 | `maxVisibleAdvice` |
 | | Volver a mostrar descartados | selector 7–180 días | `adviceCooldownDays` |
 | | Umbrales avanzados | pantalla con los umbrales C02–C09 y del semáforo | ver diseño funcional §5.0 |
-| Datos | Backup cifrado | estado del último backup → exportar (hoja de compartir) / restaurar (selector de archivos) | `lastBackupAt` |
+| | Asistente con IA | `ListRow` → `/datos/asistente` | `llmProxyUrl`, `llmEnabled` |
+| Seguridad y datos | Pedir huella o PIN | interruptor (se activa tras autenticarse) | `lockEnabled` |
+| | Backup cifrado | estado del último backup → exportar (hoja de compartir) / restaurar (selector de archivos) | `lastBackupAt` |
+
+Fuera de esta pantalla: tasas de tarjetas y créditos (en Deudas), "Cuentas que cuentan" (en Mis datos) y el
+reparto de gastos (en Hogar).
 
 ---
 
@@ -444,9 +465,9 @@ flowchart LR
 Definido en M1. Bienvenida (`index`) y 6 pasos: `hogar` (miembros e ingresos) → `cuentas` (con saldo de hoy) → `deudas` → `gastos` (obligaciones, prorrateados y provisiones) → `metas` → `ajustes` (fondo de emergencia y cierre de mes).
 
 - Cada paso muestra "Paso n de 6" con barra de progreso, una explicación corta y la lista del paso con "+ Agregar".
-- Los pasos 1 y 2 bloquean "Siguiente" hasta tener un ingreso y una cuenta; los demás dicen "Opcional: lo puedes completar después en Ajustes".
+- Los pasos 1 y 2 bloquean "Siguiente" hasta tener un ingreso y una cuenta; los demás dicen "Opcional: lo puedes completar después en Mis datos".
 - "Terminar" crea la meta del fondo de emergencia y lleva a Inicio. Hasta entonces el layout raíz redirige todo a `/onboarding` (`Stack.Protected`).
-- Las listas (`src/features/setup/sections.tsx`) son las mismas que se abren desde Ajustes → Mis datos (`/datos/[seccion]`).
+- Las listas (`src/features/setup/sections.tsx`) son las mismas de la pestaña Mis datos (y de `/datos/[seccion]`, que abren los consejos).
 
 ### 4.9 Formularios — `src/app/editar/*`
 Una ruta por entidad, con `?id=` para editar y sin él para crear: `miembro`, `ingreso` (`?member=`), `cuenta`, `deuda`, `obligacion`, `prorrateado`, `provision`, `meta`.

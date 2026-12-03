@@ -77,6 +77,7 @@ export function savePurchaseQuery(db: AppDb, input: PurchaseInput, result: Purch
     currency: input.price.currency,
     paymentMethod: input.payment.method === 'contado' ? 'contado' : String(input.payment.debtId),
     installments: input.payment.method === 'credito' ? input.payment.installments : null,
+    interestFree: input.payment.method === 'credito' && !!input.payment.interestFree,
     kind: input.kind,
     resultJson: JSON.stringify(stored),
   });
@@ -108,7 +109,12 @@ export function listPurchaseHistory(db: AppDb, limit = 5): PurchaseHistoryItem[]
         payment:
           q.paymentMethod === 'contado' || !Number.isInteger(debtId)
             ? { method: 'contado' }
-            : { method: 'credito', debtId, installments: q.installments ?? DEFAULT_INSTALLMENTS },
+            : {
+                method: 'credito',
+                debtId,
+                installments: q.installments ?? DEFAULT_INSTALLMENTS,
+                interestFree: q.interestFree || undefined,
+              },
         kind: q.kind,
       },
       result,

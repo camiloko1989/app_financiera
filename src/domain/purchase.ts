@@ -11,7 +11,13 @@ export const WEEKS_PER_MONTH = 4.33;
 
 export type PaymentMethod =
   | { method: 'contado' }
-  | { method: 'credito'; debtId: number; installments: number };
+  | {
+      method: 'credito';
+      debtId: number;
+      installments: number;
+      /** compra a plazo sin intereses (promoción de la tarjeta): tasa 0 aunque la tarjeta tenga tasa */
+      interestFree?: boolean;
+    };
 
 export interface PurchaseInput {
   description?: string;
@@ -63,12 +69,14 @@ export function evaluatePurchase(ctx: FinancialContext, input: PurchaseInput): P
   let installmentAmount: number | null = null;
   let n = 0;
   if (input.payment.method === 'credito') {
-    const { debtId } = input.payment;
-    const debt = ctx.debts.find((d) => d.id === debtId);
-    if (!debt || debt.rateBps === undefined || !debt.rateUnit) return { status: 'falta_tasa', debtId };
+    const { debtId, interestFree } = input.payment;
     n = input.payment.installments;
-    // A 1 cuota las tarjetas en Colombia no cobran intereses.
-    const i = n === 1 ? 0 : monthlyRate(debt.rateBps, debt.rateUnit);
+    // A 1 cuota las tarjetas en Colombia no cobran intereses; a plazo sin intereses tampoco.
+    const free = n === 1 || !!interestFree;
+    const debt = ctx.debts.find((d) => d.id === debtId);
+    if (!debt) return { status: 'falta_tasa', debtId };
+    if (!free && (debt.rateBps === undefined || !debt.rateUnit)) return { status: 'falta_tasa', debtId };
+    const i = free ? 0 : monthlyRate(debt.rateBps!, debt.rateUnit!);
     installmentAmount = installment(priceCop, i, n);
     interest = installmentAmount * n - priceCop;
   }

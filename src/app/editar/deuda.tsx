@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { deleteDebt, needsTrm, saveDebt } from '@/application/setup';
 import { db } from '@/data/db';
 import { getDebt, getPrimaryMember, getSetting, latestDebtBalances } from '@/data/repositories';
-import { formatDecimal, formatMoneyInput, parseDecimalInput, parseMoneyInput } from '@/domain/money';
+import { formatDecimal, formatMoneyInput, formatMoneyTyping, parseDecimalInput, parseMoneyInput } from '@/domain/money';
 import { annualRate, monthlyRate } from '@/domain/rates';
 import type { Currency, DebtDirection, DebtKind, RateUnit } from '@/domain/types';
 import { confirmDelete, FormScreen, MemberPicker, trySave, useIdParam } from '@/features/setup/form-kit';
@@ -135,7 +135,7 @@ export default function DeudaScreen() {
         <TextField
           label="TRM de hoy (pesos por dólar)"
           value={trm}
-          onChangeText={setTrm}
+          onChangeText={(t) => setTrm(formatMoneyTyping(t, 'USD'))}
           prefix="$"
           keyboardType="decimal-pad"
           align="right"

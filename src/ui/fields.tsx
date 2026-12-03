@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Switch, Text, TextInput, View, type KeyboardTypeOptions } from 'react-native';
 
 import { formatDate, parseDateInput } from '@/domain/dates';
+import { formatMoneyTyping } from '@/domain/money';
 
 import { colors, fonts, radius, space, touch, typography } from './theme';
 
@@ -77,6 +78,7 @@ export function MoneyField(props: Omit<TextFieldProps, 'keyboardType' | 'prefix'
   return (
     <TextField
       {...props}
+      onChangeText={(t) => props.onChangeText(formatMoneyTyping(t, props.currency))}
       prefix={props.currency === 'USD' ? 'US$' : '$'}
       keyboardType={props.currency === 'USD' ? 'decimal-pad' : 'number-pad'}
       placeholder={props.placeholder ?? '0'}

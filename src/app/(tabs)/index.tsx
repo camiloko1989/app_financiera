@@ -1,8 +1,8 @@
 // Inicio (pantallas.md §4.1): cómo estás y qué hacer.
 import { useFocusEffect, useRouter, type Href } from 'expo-router';
-import { ShoppingCart } from 'lucide-react-native';
+import { Settings, ShoppingCart } from 'lucide-react-native';
 import { useCallback } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeOut, LinearTransition } from 'react-native-reanimated';
 
 import { refreshAdvice } from '@/application/advice';
@@ -19,7 +19,7 @@ import { PrimaryButton, SecondaryButton } from '@/ui/Button';
 import { Card, SectionLabel } from '@/ui/Card';
 import { MetricTile } from '@/ui/MetricTile';
 import { Screen } from '@/ui/Screen';
-import { colors, space, typography } from '@/ui/theme';
+import { colors, space, touch, typography } from '@/ui/theme';
 
 const cop = (amount: number, compact = false) => formatMoney({ amount, currency: 'COP' }, { compact });
 
@@ -51,6 +51,14 @@ export default function InicioScreen() {
           </Text>
         </View>
         <SecondaryButton label="Hacer cierre" onPress={() => go('/cierre')} />
+        <Pressable
+          onPress={() => go('/ajustes')}
+          accessibilityRole="button"
+          accessibilityLabel="Ajustes"
+          hitSlop={8}
+          style={styles.gear}>
+          <Settings color={colors.textMuted} size={22} strokeWidth={2} />
+        </Pressable>
       </View>
 
       {metrics ? (
@@ -146,6 +154,7 @@ function NetWorthCard({ metrics: m }: { metrics: DashboardMetrics }) {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   headerText: { flex: 1, gap: 2 },
+  gear: { width: touch.min, height: touch.min, alignItems: 'center', justifyContent: 'center', marginRight: -space.sm },
   lastClose: { ...typography.caption, color: colors.textMuted },
   hello: { ...typography.title, color: colors.text },
   cardTitle: { ...typography.cardTitle, color: colors.text },

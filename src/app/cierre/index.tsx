@@ -7,7 +7,7 @@ import { completeMonthClose, getMonthCloseDraft, MonthCloseError, type DraftAcco
 import { refreshTrm, type TrmResult } from '@/application/trm';
 import { db } from '@/data/db';
 import { formatDate } from '@/domain/dates';
-import { formatMoney, formatMoneyInput, parseMoneyInput } from '@/domain/money';
+import { formatMoney, formatMoneyInput, formatMoneyTyping, parseMoneyInput } from '@/domain/money';
 import { isLargeChange, monthName } from '@/domain/month-close';
 import type { Currency } from '@/domain/types';
 import { useMonthCloseDraft, type RowKey } from '@/features/month-close/draft-store';
@@ -61,7 +61,7 @@ export default function CierreScreen() {
           <Text style={styles.cardTitle}>Ya registraste saldos hoy</Text>
           <Hint>
             Cada cierre compara contra el anterior, así que se hace uno por día. Si algo quedó mal, corrige el saldo
-            desde Ajustes → Mis datos.
+            desde la pestaña Mis datos.
           </Hint>
           <SecondaryButton label="Ver el resumen" onPress={() => router.replace(`/cierre/resumen?id=${id}`)} />
         </Card>
@@ -200,7 +200,7 @@ export default function CierreScreen() {
         <TextField
           label="TRM de hoy (pesos por dólar)"
           value={store.trm ?? (trm?.cents ? formatMoneyInput(trm.cents, 'USD') : '')}
-          onChangeText={(t) => store.setTrm(t)}
+          onChangeText={(t) => store.setTrm(formatMoneyTyping(t, 'USD'))}
           prefix="$"
           keyboardType="decimal-pad"
           align="right"

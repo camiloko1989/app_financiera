@@ -10,7 +10,7 @@ import { SwitchRow } from '@/ui/fields';
 import { ListRow } from '@/ui/ListRow';
 import { space } from '@/ui/theme';
 
-/** Ajustes › Seguridad y datos: bloqueo con huella o PIN y backup cifrado (fase 8). */
+/** Ajustes (engranaje en Inicio) › Seguridad y datos: bloqueo con huella o PIN y backup cifrado (fase 8). */
 export function SecuritySettings() {
   const router = useRouter();
   const [settings, set] = useSettings();

@@ -27,7 +27,7 @@ import { CURRENCY_OPTIONS, RATE_UNIT_OPTIONS, rateLabel } from '@/features/setup
 import { Badge } from '@/ui/Badge';
 import { PrimaryButton, SecondaryButton, TextButton } from '@/ui/Button';
 import { Card, Hint, SectionLabel } from '@/ui/Card';
-import { MoneyField, TextField } from '@/ui/fields';
+import { MoneyField, SwitchRow, TextField } from '@/ui/fields';
 import { Screen } from '@/ui/Screen';
 import { SegmentedControl } from '@/ui/SegmentedControl';
 import { colors, radius, space, typography } from '@/ui/theme';
@@ -56,6 +56,7 @@ export default function LoComproScreen() {
   const [priceText, setPriceText] = useState('');
   const [payment, setPayment] = useState<PaymentChoice>(0);
   const [installments, setInstallments] = useState<number>(DEFAULT_INSTALLMENTS);
+  const [interestFree, setInterestFree] = useState(false);
   const [kind, setKind] = useState<PurchaseKind | undefined>(undefined);
   const [savedKey, setSavedKey] = useState<string | null>(null);
 
@@ -67,7 +68,9 @@ export default function LoComproScreen() {
       ? {
           description: description.trim() || undefined,
           price: { amount: price, currency },
-          payment: card ? { method: 'credito', debtId: card.debtId, installments } : { method: 'contado' },
+          payment: card
+            ? { method: 'credito', debtId: card.debtId, installments, interestFree: installments > 1 && interestFree }
+            : { method: 'contado' },
           kind,
         }
       : null;
@@ -87,6 +90,7 @@ export default function LoComproScreen() {
     const exists = p.method === 'credito' && setup.credit.some((c) => c.debtId === p.debtId);
     setPayment(exists && p.method === 'credito' ? p.debtId : 0);
     if (p.method === 'credito') setInstallments(p.installments);
+    setInterestFree(p.method === 'credito' && !!p.interestFree);
     setKind(i.kind);
   };
 
@@ -110,7 +114,15 @@ export default function LoComproScreen() {
               <SegmentedControl label="Moneda" options={CURRENCY_OPTIONS} value={currency} onChange={setCurrency} />
             ) : null}
             <SegmentedControl label="¿Cómo lo pagarías?" options={paymentOptions} value={payment} onChange={setPayment} />
-            {card ? <InstallmentsRow card={card} value={installments} onChange={setInstallments} /> : null}
+            {card ? (
+              <InstallmentsRow
+                card={card}
+                value={installments}
+                onChange={setInstallments}
+                interestFree={interestFree}
+                onInterestFree={setInterestFree}
+              />
+            ) : null}
             <SegmentedControl label="Es…" options={KIND_OPTIONS} value={kind} onChange={setKind} />
           </Card>
 
@@ -141,7 +153,19 @@ export default function LoComproScreen() {
   );
 }
 
-function InstallmentsRow({ card, value, onChange }: { card: CreditOption; value: number; onChange: (n: number) => void }) {
+function InstallmentsRow({
+  card,
+  value,
+  onChange,
+  interestFree,
+  onInterestFree,
+}: {
+  card: CreditOption;
+  value: number;
+  onChange: (n: number) => void;
+  interestFree: boolean;
+  onInterestFree: (v: boolean) => void;
+}) {
   const rate = rateLabel(card.rateBps, card.rateUnit);
   return (
     <View style={styles.installments}>
@@ -151,7 +175,16 @@ function InstallmentsRow({ card, value, onChange }: { card: CreditOption; value:
         value={value}
         onChange={onChange}
       />
-      {value === 1 ? <Hint>A 1 cuota la tarjeta no cobra intereses.</Hint> : null}
+      {value === 1 ? (
+        <Hint>A 1 cuota la tarjeta no cobra intereses.</Hint>
+      ) : (
+        <SwitchRow
+          label="Sin intereses (0%)"
+          hint="Algunas tarjetas tienen compras a plazo sin intereses en ciertos comercios."
+          value={interestFree}
+          onValueChange={onInterestFree}
+        />
+      )}
     </View>
   );
 }
@@ -245,7 +278,7 @@ function History({
       <Card padded={false}>
         {items.map((item, i) => {
           const p = item.input.payment;
-          const how = p.method === 'contado' ? 'contado' : `${credit.find((c) => c.debtId === p.debtId)?.name ?? 'crédito'} · ${p.installments} cuotas`;
+          const how = p.method === 'contado' ? 'contado' : `${credit.find((c) => c.debtId === p.debtId)?.name ?? 'crédito'} · ${p.installments} cuotas${p.interestFree ? ' sin intereses' : ''}`;
           const look = item.result ? LIGHT[item.result.light] : null;
           return (
             <Pressable

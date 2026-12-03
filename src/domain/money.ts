@@ -86,6 +86,24 @@ export function formatMoneyInput(amount: number, currency: Currency): string {
   return `${groupThousands(units)}${cents ? `,${String(cents).padStart(2, '0')}` : ''}`;
 }
 
+/**
+ * Formatea un monto mientras se escribe: agrega los puntos de miles ("1500000" → "1.500.000").
+ * En USD admite hasta 2 decimales con coma; un punto escrito al final se toma como la coma decimal
+ * (algunos teclados solo tienen punto). El resultado siempre lo lee parseMoneyInput.
+ */
+export function formatMoneyTyping(text: string, currency: Currency): string {
+  let t = text.replace(/[^\d.,-]/g, '');
+  const negative = t.startsWith('-');
+  if (currency === 'USD' && t.endsWith('.') && !t.includes(',')) t = `${t.slice(0, -1)},`;
+  const comma = t.indexOf(',');
+  const digits = (comma < 0 ? t : t.slice(0, comma)).replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+  const grouped = digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const sign = negative ? '-' : '';
+  if (currency === 'COP' || comma < 0) return sign + grouped;
+  const decimals = t.slice(comma + 1).replace(/\D/g, '').slice(0, 2);
+  return `${sign}${grouped || '0'},${decimals}`;
+}
+
 /** Lee un decimal con coma o punto ("2,1" → 2.1). null si no es válido. */
 export function parseDecimalInput(text: string): number | null {
   const clean = text.trim().replace(',', '.');

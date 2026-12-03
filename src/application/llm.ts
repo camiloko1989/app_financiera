@@ -148,6 +148,7 @@ export function purchaseChatData(input: PurchaseInput, result: PurchaseResult): 
   if (input.description) data.compra = input.description.slice(0, 80);
   if (input.payment.method === 'credito') {
     data.cuotas = input.payment.installments;
+    if (input.payment.interestFree) data.sinIntereses = true;
     data.cuotaMensual = Math.round(result.installmentAmount ?? 0);
     data.intereses = Math.round(result.interest);
     data.interesesPctPrecio = Math.round(result.interestShare * 1000) / 10;

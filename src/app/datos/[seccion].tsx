@@ -30,7 +30,7 @@ const SECTIONS = {
 
 export type DataSection = keyof typeof SECTIONS;
 
-/** Listas de datos del hogar desde Ajustes (mismas que en el onboarding). */
+/** Una sección de datos suelta (enlaces desde consejos y el cierre); la pestaña Mis datos las muestra todas. */
 export default function DatosScreen() {
   const router = useRouter();
   const { seccion } = useLocalSearchParams<{ seccion: string }>();
