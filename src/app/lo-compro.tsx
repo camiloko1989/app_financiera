@@ -22,6 +22,7 @@ import { formatDecimal, formatMoney, formatMoneyInput, parseDecimalInput, parseM
 import type { PurchaseEvaluation, PurchaseInput, PurchaseResult, TrafficLight } from '@/domain/purchase';
 import { annualRate } from '@/domain/rates';
 import type { Currency, PurchaseKind, RateUnit } from '@/domain/types';
+import { PurchaseChat } from '@/features/purchase/PurchaseChat';
 import { CURRENCY_OPTIONS, RATE_UNIT_OPTIONS, rateLabel } from '@/features/setup/labels';
 import { Badge } from '@/ui/Badge';
 import { PrimaryButton, SecondaryButton, TextButton } from '@/ui/Button';
@@ -130,6 +131,8 @@ export default function LoComproScreen() {
               }}
             />
           ) : null}
+
+          {result?.status === 'ok' && input ? <PurchaseChat key={inputKey} input={input} result={result} /> : null}
 
           {history.length ? <History items={history} credit={setup.credit} onLoad={load} /> : null}
         </>

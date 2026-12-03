@@ -18,6 +18,10 @@ export interface AppSettings extends Settings {
   trmCache: TrmCache | null;
   /** última vez que corrió el motor de consejos (ISO 'YYYY-MM-DD'); corre al cerrar y cada semana */
   adviceRunAt: string | null;
+  /** URL del proxy del LLM (Cloudflare Worker); el token va en Secure Store */
+  llmProxyUrl: string | null;
+  /** usar la redacción natural del LLM cuando hay proxy configurado */
+  llmEnabled: boolean;
 }
 
 export interface TrmCache {
@@ -38,6 +42,8 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   onboardingCompleted: false,
   trmCache: null,
   adviceRunAt: null,
+  llmProxyUrl: null,
+  llmEnabled: true,
 };
 
 export type SettingKey = keyof AppSettings;

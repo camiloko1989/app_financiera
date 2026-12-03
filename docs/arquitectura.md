@@ -215,6 +215,18 @@ Decisiones tomadas al implementar `src/domain`, donde el diseño funcional no er
 | Historial | "Guardar consulta" guarda la entrada y el resultado en `purchase_query`. Las 5 más recientes se listan abajo; tocar una la vuelve a cargar (se reevalúa con los datos de hoy). "Borrar historial" las elimina |
 | Chat | Oculto hasta la fase 7 |
 
+#### 4.1.7 Precisiones del LLM (fase 7)
+
+| Tema | Regla implementada |
+|---|---|
+| Proxy | `proxy/` (Cloudflare Worker, proyecto aparte con su `package.json`). Usa el SDK oficial `@anthropic-ai/sdk` con `claude-haiku-5-5` (configurable con `MODEL`), esfuerzo `low` y salida estructurada `{ texts: string[] }`. Un rechazo o una salida inválida responde 502 |
+| Auth | `APP_TOKENS` (secreto, separados por coma) contra `Authorization: Bearer`. El usuario despliega su propio proxy y pega URL y token en Ajustes › Asistente con IA. La URL es un ajuste (`llmProxyUrl`); el token va en `expo-secure-store` |
+| Límite | Por token y por hora, en la memoria de la instancia del Worker (freno, no garantía) |
+| Privacidad | Solo se envían los datos de la regla. Los textos que no son fechas (nombres de cuentas, deudas, metas, provisiones) viajan como `«nombreN»` y se restauran en el dispositivo; si el modelo inventa un marcador, se descarta el texto |
+| Consejos | Columna `advice.llm_message` (migración 0003). Inicio y el Resumen piden la redacción de los consejos activos sin ella (hasta 10 por solicitud). Si cambian los datos del consejo se borra y se vuelve al mensaje modelo. Tras un fallo no se reintenta en 10 minutos |
+| Chat de compra | "Preguntar algo sobre esta compra" aparece solo con el proxy configurado. Envía los números de la evaluación (semáforo, precio, cuotas, intereses, colchón, retraso, provisión cercana), sin liquidez ni saldos; la pregunta y el historial (máx. 10 turnos) se enmascaran con los mismos marcadores. Se reinicia al cambiar la compra |
+| Redacción de la compra (`kind: purchase`) | El proxy la soporta, pero la app no la usa: los textos modelo del semáforo ya son claros y el chat cubre las dudas |
+
 ### 4.2 `application/` — casos de uso
 Cada caso de uso es una función `async` que coordina repositorios, dominio y servicios:
 

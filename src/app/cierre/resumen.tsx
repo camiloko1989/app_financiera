@@ -10,6 +10,7 @@ import { formatDate } from '@/domain/dates';
 import { formatMoney, formatSignedMoney, parseMoneyInput } from '@/domain/money';
 import { monthName } from '@/domain/month-close';
 import { AdviceCard } from '@/features/advice/AdviceCard';
+import { useAdviceTexts } from '@/features/advice/use-advice-texts';
 import { useIdParam } from '@/features/setup/form-kit';
 import { Badge } from '@/ui/Badge';
 import { PrimaryButton, SecondaryButton, TextButton } from '@/ui/Button';
@@ -33,6 +34,7 @@ export default function ResumenScreen() {
   );
   const summary = useDbQuery(query);
   const done = () => router.dismissTo('/');
+  useAdviceTexts();
 
   if (!summary) {
     return (

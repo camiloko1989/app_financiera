@@ -22,6 +22,9 @@ type TextFieldProps = {
   suffix?: string;
   autoFocus?: boolean;
   align?: 'left' | 'right';
+  /** oculta el texto (tokens, frases de cifrado) */
+  secureTextEntry?: boolean;
+  autoCapitalize?: 'none' | 'sentences';
 };
 
 export function TextField({
@@ -36,6 +39,8 @@ export function TextField({
   suffix,
   autoFocus,
   align = 'left',
+  secureTextEntry,
+  autoCapitalize,
 }: TextFieldProps) {
   return (
     <View style={styles.field}>
@@ -49,6 +54,9 @@ export function TextField({
           placeholderTextColor={colors.textMuted}
           keyboardType={keyboardType}
           autoFocus={autoFocus}
+          secureTextEntry={secureTextEntry}
+          autoCapitalize={autoCapitalize}
+          autoCorrect={secureTextEntry || autoCapitalize === 'none' ? false : undefined}
           accessibilityLabel={label}
           accessibilityHint={error ?? hint}
           style={[styles.input, align === 'right' && styles.right]}

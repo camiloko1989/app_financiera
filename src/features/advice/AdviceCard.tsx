@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import type { AdviceRow } from '@/data/repositories';
+import { adviceText, type AdviceRow } from '@/data/repositories';
 import { TextButton } from '@/ui/Button';
 import { Badge } from '@/ui/Badge';
 import { Card } from '@/ui/Card';
@@ -33,7 +33,7 @@ export function AdviceCard({
           {adviceTitle(advice)}
         </Text>
       </View>
-      <Text style={styles.body}>{advice.message}</Text>
+      <Text style={styles.body}>{adviceText(advice)}</Text>
       {primary || onDismiss ? (
         <View style={styles.actions}>
           {primary ? <TextButton label={primary.label} onPress={primary.onPress} /> : null}

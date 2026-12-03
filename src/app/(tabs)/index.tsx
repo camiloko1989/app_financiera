@@ -14,6 +14,7 @@ import { formatDate } from '@/domain/dates';
 import { formatDecimal, formatMoney } from '@/domain/money';
 import { AdviceCard } from '@/features/advice/AdviceCard';
 import { adviceAction } from '@/features/advice/labels';
+import { useAdviceTexts } from '@/features/advice/use-advice-texts';
 import { PrimaryButton, SecondaryButton } from '@/ui/Button';
 import { Card, SectionLabel } from '@/ui/Card';
 import { MetricTile } from '@/ui/MetricTile';
@@ -33,6 +34,8 @@ export default function InicioScreen() {
       refreshAdvice(db);
     }, []),
   );
+  // redacción con IA (fase 7): después de refrescar, porque los consejos nuevos llegan sin ella
+  useAdviceTexts();
 
   const go = (href: string) => router.push(href as Href);
 

@@ -185,6 +185,8 @@ export const advice = sqliteTable(
     impactCop: integer('impact_cop').notNull().default(0),
     dataJson: text('data_json').notNull(),
     message: text('message').notNull(),
+    // redacción natural del LLM (fase 7); null = usar `message`, el mensaje modelo
+    llmMessage: text('llm_message'),
     status: text('status', { enum: ADVICE_STATUS }).notNull().default('nuevo'),
     createdAt: createdAt(),
     dismissedAt: text('dismissed_at'),
