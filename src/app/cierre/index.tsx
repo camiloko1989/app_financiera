@@ -61,7 +61,7 @@ export default function CierreScreen() {
           <Text style={styles.cardTitle}>Ya registraste saldos hoy</Text>
           <Hint>
             Cada cierre compara contra el anterior, así que se hace uno por día. Si algo quedó mal, corrige el saldo
-            desde Ajustes → Mis datos.
+            desde la pestaña Mis datos.
           </Hint>
           <SecondaryButton label="Ver el resumen" onPress={() => router.replace(`/cierre/resumen?id=${id}`)} />
         </Card>

@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { Home, SlidersHorizontal, Target, Users } from 'lucide-react-native';
+import { Home, Target, Users, Wallet } from 'lucide-react-native';
 
 import { colors, fonts, touch } from '@/ui/theme';
 
@@ -38,12 +38,10 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="ajustes"
+        name="finanzas"
         options={{
-          title: 'Ajustes',
-          tabBarIcon: ({ color }) => (
-            <SlidersHorizontal color={color} size={ICON_SIZE} strokeWidth={2} />
-          ),
+          title: 'Mis datos',
+          tabBarIcon: ({ color }) => <Wallet color={color} size={ICON_SIZE} strokeWidth={2} />,
         }}
       />
     </Tabs>

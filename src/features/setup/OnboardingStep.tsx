@@ -47,7 +47,7 @@ export function OnboardingStep({
           {blockedReason ? (
             <Hint>{blockedReason}</Hint>
           ) : skippable ? (
-            <Hint>Opcional: lo puedes completar después en Ajustes.</Hint>
+            <Hint>Opcional: lo puedes completar después en Mis datos.</Hint>
           ) : null}
           <PrimaryButton label={nextLabel} onPress={go} disabled={!!blockedReason} />
         </>

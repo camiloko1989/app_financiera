@@ -70,11 +70,12 @@ function AppStack() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="cierre" />
           <Stack.Screen name="lo-compro" />
+          <Stack.Screen name="ajustes" />
         </Stack.Protected>
         <Stack.Protected guard={!onboarded} redirectTo="/">
           <Stack.Screen name="onboarding" />
         </Stack.Protected>
-        {/* editar/* y datos/* quedan fuera de los guards: se usan en el onboarding y desde Ajustes. */}
+        {/* editar/* y datos/* quedan fuera de los guards: se usan en el onboarding, en Mis datos y en Ajustes. */}
       </Stack>
       {/* Bloqueo con huella o PIN (fase 8): tapa la app, que sigue montada debajo. */}
       {locked ? <LockScreen onUnlock={unlock} /> : null}

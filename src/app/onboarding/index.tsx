@@ -24,7 +24,7 @@ export default function BienvenidaScreen() {
       footer={<PrimaryButton label="Empezar" onPress={() => router.push('/onboarding/hogar')} />}>
       <Text style={styles.body}>
         Son 6 pasos y toma unos 5 minutos. Solo los dos primeros son obligatorios: lo demás lo puedes
-        completar después desde Ajustes. Todo se guarda en este celular.
+        completar después desde Mis datos. Todo se guarda en este celular.
       </Text>
       <Card>
         {STEPS.map(([title, detail], i) => (
