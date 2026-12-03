@@ -1,5 +1,5 @@
 // "¿Lo compro?" (M8): evaluación determinista y semáforo.
-import { daysBetween } from './dates';
+import { daysBetween, formatDate } from './dates';
 import { priorityGoal } from './goals';
 import { availableLiquidity, cushionMonths } from './metrics';
 import { currentTrm } from './household';
@@ -67,7 +67,8 @@ export function evaluatePurchase(ctx: FinancialContext, input: PurchaseInput): P
     const debt = ctx.debts.find((d) => d.id === debtId);
     if (!debt || debt.rateBps === undefined || !debt.rateUnit) return { status: 'falta_tasa', debtId };
     n = input.payment.installments;
-    const i = monthlyRate(debt.rateBps, debt.rateUnit);
+    // A 1 cuota las tarjetas en Colombia no cobran intereses.
+    const i = n === 1 ? 0 : monthlyRate(debt.rateBps, debt.rateUnit);
     installmentAmount = installment(priceCop, i, n);
     interest = installmentAmount * n - priceCop;
   }
@@ -146,10 +147,12 @@ export function reasonText(r: PurchaseReason): string {
     case 'colchon':
       return `Tu colchón quedaría en ${formatDecimal(r.cushionAfter)} de ${r.minMonths} meses.`;
     case 'provision_cercana':
-      return `Se viene ${r.concept} el ${r.dueDate} y te faltan ${formatMoney({ amount: r.missing, currency: 'COP' })}.`;
+      return `Se viene ${r.concept} el ${formatDate(r.dueDate)} y te faltan ${formatMoney({ amount: r.missing, currency: 'COP' })}.`;
     case 'intereses':
       return `A ${r.installments} cuotas pagarías ~${formatMoney({ amount: Math.round(r.interest), currency: 'COP' })} de intereses (${formatPercent(r.share)} del precio).`;
     case 'retraso_meta':
-      return `Retrasa tu meta ${r.goalName} ~${Math.round(r.weeks)} semanas.`;
+      return r.weeks < 1
+        ? `Retrasa tu meta ${r.goalName} menos de una semana.`
+        : `Retrasa tu meta ${r.goalName} ~${Math.round(r.weeks)} ${Math.round(r.weeks) === 1 ? 'semana' : 'semanas'}.`;
   }
 }

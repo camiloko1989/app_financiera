@@ -203,6 +203,18 @@ Decisiones tomadas al implementar `src/domain`, donde el diseño funcional no er
 | Reparto manual incompleto | Si los porcentajes manuales no suman 100% (p. ej. se agregó un miembro después), Hogar lo avisa y enlaza a Reparto de gastos |
 | Agregar gasto compartido | Abre el formulario de obligación con `?shared=1` (compartida marcada por defecto) |
 
+#### 4.1.6 Precisiones de "¿Lo compro?" (fase 6)
+
+| Tema | Regla implementada |
+|---|---|
+| Medios de pago | "Contado" + tarjetas de crédito y créditos de consumo activos que yo debo. Hipotecas e informales no son medios de pago |
+| 1 cuota | Sin intereses (en Colombia la tarjeta no cobra intereses a 1 cuota) |
+| Evaluación en vivo | El contexto se lee una vez por cambio de la base (`useDbQuery`) y `evaluatePurchase` corre en cada render: es pura y rápida |
+| Tasa faltante | Si la tarjeta elegida no tiene tasa, se pide en línea (valor + EM/EA) y se guarda en la deuda; luego se evalúa |
+| Tipo obligatorio | Sin precio o sin elegir Necesidad / Gusto no se muestra el semáforo, sino qué falta |
+| Historial | "Guardar consulta" guarda la entrada y el resultado en `purchase_query`. Las 5 más recientes se listan abajo; tocar una la vuelve a cargar (se reevalúa con los datos de hoy). "Borrar historial" las elimina |
+| Chat | Oculto hasta la fase 7 |
+
 ### 4.2 `application/` — casos de uso
 Cada caso de uso es una función `async` que coordina repositorios, dominio y servicios:
 
