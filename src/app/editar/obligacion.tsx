@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 
 import { db } from '@/data/db';
@@ -20,6 +20,8 @@ import { SegmentedControl } from '@/ui/SegmentedControl';
 export default function ObligacionScreen() {
   const router = useRouter();
   const id = useIdParam();
+  // "+ Agregar gasto compartido" desde Hogar abre el formulario con `?shared=1`
+  const { shared: sharedParam } = useLocalSearchParams<{ shared?: string }>();
   const [initial] = useState(() => (id ? getObligation(db, id) : undefined));
   const [hasHousehold] = useState(() => listMembers(db).length > 1);
 
@@ -28,7 +30,7 @@ export default function ObligacionScreen() {
   const [amount, setAmount] = useState(initial ? formatMoneyInput(initial.amount, initial.currency) : '');
   const [frequency, setFrequency] = useState<Frequency>(initial?.frequency ?? 'mensual');
   const [payer, setPayer] = useState<number | null>(initial?.payerMemberId ?? getPrimaryMember(db)?.id ?? null);
-  const [shared, setShared] = useState(initial?.shared ?? false);
+  const [shared, setShared] = useState(initial?.shared ?? sharedParam === '1');
   const [paymentMethod, setPaymentMethod] = useState(initial?.paymentMethod ?? '');
   const [error, setError] = useState<string | null>(null);
 
@@ -56,7 +58,7 @@ export default function ObligacionScreen() {
 
   return (
     <FormScreen
-      title={id ? 'Editar obligación' : 'Nueva obligación'}
+      title={id ? 'Editar obligación' : sharedParam === '1' ? 'Nuevo gasto compartido' : 'Nueva obligación'}
       onSave={save}
       onDelete={
         id
