@@ -1,5 +1,13 @@
 import { addMonths, daysBetween, formatDate, monthsBetween } from '@/domain/dates';
-import { copToUsdCents, formatMoney, formatPercent, formatSignedMoney, toCop } from '@/domain/money';
+import {
+  copToUsdCents,
+  formatMoney,
+  formatMoneyTyping,
+  formatPercent,
+  formatSignedMoney,
+  parseMoneyInput,
+  toCop,
+} from '@/domain/money';
 import { annualRate, eaToEm, emToEa, installment, monthlyRate, totalInterest } from '@/domain/rates';
 
 describe('money', () => {
@@ -28,6 +36,41 @@ describe('money', () => {
     expect(formatSignedMoney({ amount: -320_000, currency: 'COP' })).toBe('−$320.000');
     expect(formatPercent(0.61)).toBe('61%');
     expect(formatPercent(0.0212, 2)).toBe('2,12%');
+  });
+});
+
+describe('montos mientras se escriben', () => {
+  test.each([
+    ['1', '1'],
+    ['1500', '1.500'],
+    ['1.5000', '15.000'],
+    ['1500000', '1.500.000'],
+    ['2.500.0000', '25.000.000'],
+    ['$ 3000', '3.000'],
+    ['007', '7'],
+    ['', ''],
+    ['12,5', '12'],
+  ])('COP %p → %p', (typed, shown) => {
+    expect(formatMoneyTyping(typed, 'COP')).toBe(shown);
+  });
+
+  test.each([
+    ['1234', '1.234'],
+    ['1.234,', '1.234,'],
+    ['1.234,567', '1.234,56'],
+    ['1234.', '1.234,'],
+    [',5', '0,5'],
+    ['3.712,45', '3.712,45'],
+  ])('USD %p → %p', (typed, shown) => {
+    expect(formatMoneyTyping(typed, 'USD')).toBe(shown);
+  });
+
+  test('lo que se muestra se lee igual que lo escrito', () => {
+    expect(parseMoneyInput(formatMoneyTyping('2500000', 'COP'), 'COP')).toBe(2_500_000);
+    // tecla por tecla, como en el teclado: el punto al final se vuelve la coma decimal
+    const typed = [...'1234.5'].reduce((shown, key) => formatMoneyTyping(shown + key, 'USD'), '');
+    expect(typed).toBe('1.234,5');
+    expect(parseMoneyInput(typed, 'USD')).toBe(123_450);
   });
 });
 

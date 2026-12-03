@@ -84,6 +84,24 @@ describe('¿Lo compro? (M8)', () => {
     expect(r.priceCop).toBe(370_000);
   });
 
+  test('a plazo sin intereses (0%): no hay intereses y la cuota es el precio dividido', () => {
+    const input = rappi12('gusto');
+    const r = ok(evaluatePurchase(holgado, { ...input, payment: { ...input.payment, interestFree: true } as PurchaseInput['payment'] }));
+    expect(r.interest).toBe(0);
+    expect(r.installmentAmount).toBeCloseTo(2_200_000 / 12, 6);
+    expect(r.reasons.some((x) => x.code === 'intereses')).toBe(false);
+    expect(r.light).not.toBe('rojo');
+  });
+
+  test('sin intereses no necesita la tasa de la tarjeta', () => {
+    const ctx = makeContext({ debts: makeContext().debts.map((d) => (d.id === DEBT.rappi ? { ...d, rateBps: undefined } : d)) });
+    const r = evaluatePurchase(ctx, {
+      ...rappi12('gusto'),
+      payment: { method: 'credito', debtId: DEBT.rappi, installments: 6, interestFree: true },
+    });
+    expect(r).toMatchObject({ status: 'ok', interest: 0 });
+  });
+
   test('tarjeta sin tasa → pide la tasa', () => {
     const ctx = makeContext({ debts: makeContext().debts.map((d) => (d.id === DEBT.rappi ? { ...d, rateBps: undefined } : d)) });
     expect(evaluatePurchase(ctx, rappi12('gusto'))).toEqual({ status: 'falta_tasa', debtId: DEBT.rappi });

@@ -7,7 +7,7 @@ import { completeMonthClose, getMonthCloseDraft, MonthCloseError, type DraftAcco
 import { refreshTrm, type TrmResult } from '@/application/trm';
 import { db } from '@/data/db';
 import { formatDate } from '@/domain/dates';
-import { formatMoney, formatMoneyInput, parseMoneyInput } from '@/domain/money';
+import { formatMoney, formatMoneyInput, formatMoneyTyping, parseMoneyInput } from '@/domain/money';
 import { isLargeChange, monthName } from '@/domain/month-close';
 import type { Currency } from '@/domain/types';
 import { useMonthCloseDraft, type RowKey } from '@/features/month-close/draft-store';
@@ -200,7 +200,7 @@ export default function CierreScreen() {
         <TextField
           label="TRM de hoy (pesos por dólar)"
           value={store.trm ?? (trm?.cents ? formatMoneyInput(trm.cents, 'USD') : '')}
-          onChangeText={(t) => store.setTrm(t)}
+          onChangeText={(t) => store.setTrm(formatMoneyTyping(t, 'USD'))}
           prefix="$"
           keyboardType="decimal-pad"
           align="right"

@@ -1,0 +1,1 @@
+ALTER TABLE `purchase_query` ADD `interest_free` integer DEFAULT false NOT NULL;
