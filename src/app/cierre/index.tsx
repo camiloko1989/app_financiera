@@ -7,14 +7,14 @@ import { completeMonthClose, getMonthCloseDraft, MonthCloseError, type DraftAcco
 import { refreshTrm, type TrmResult } from '@/application/trm';
 import { db } from '@/data/db';
 import { formatDate } from '@/domain/dates';
-import { formatMoney, formatMoneyInput, formatMoneyTyping, parseMoneyInput } from '@/domain/money';
+import { amountToCop, formatMoney, formatMoneyInput, formatMoneyTyping, parseMoneyInput } from '@/domain/money';
 import { isLargeChange, monthName } from '@/domain/month-close';
 import type { Currency } from '@/domain/types';
 import { useMonthCloseDraft, type RowKey } from '@/features/month-close/draft-store';
 import { Badge } from '@/ui/Badge';
 import { PrimaryButton, SecondaryButton, TextButton } from '@/ui/Button';
 import { Card, Hint, SectionLabel } from '@/ui/Card';
-import { MoneyField, TextField } from '@/ui/fields';
+import { MoneyField, SwitchRow, TextField } from '@/ui/fields';
 import { MoneyInput } from '@/ui/MoneyInput';
 import { ProgressBar } from '@/ui/ProgressBar';
 import { Screen } from '@/ui/Screen';
@@ -95,6 +95,9 @@ export default function CierreScreen() {
   };
 
   const trmCents = store.trm !== null ? parseMoneyInput(store.trm, 'USD') : (trm?.cents ?? 0);
+  const pendingTotal = draft.obligations
+    .filter((o) => !store.paid[o.id])
+    .reduce((s, o) => s + amountToCop(o.monthlyAmount, o.currency, trmCents ?? 0), 0);
 
   const save = () => {
     setError(null);
@@ -130,6 +133,7 @@ export default function CierreScreen() {
             contribution: contributions[r.account.id] ?? null,
           })),
           debts: draft.debts.map((d, i) => ({ debtId: d.id, balance: parsed(debtRows[i])! })),
+          paidObligationIds: draft.obligations.filter((o) => store.paid[o.id]).map((o) => o.id),
         },
         today,
       );
@@ -268,6 +272,35 @@ export default function CierreScreen() {
                 draft.debts[i].direction === 'me_deben' ? <Badge tone="success" label="Me deben" /> : undefined,
               ),
             )}
+          </Card>
+        </>
+      ) : null}
+
+      {draft.obligations.length > 0 ? (
+        <>
+          <SectionLabel>Gastos fijos del mes</SectionLabel>
+          <Card>
+            <Hint>
+              Marca lo que ya pagaste. Lo que falte se descuenta de tu disponible, porque esa plata ya tiene dueño. Si lo
+              pagas con tarjeta de crédito, márcalo como pagado.
+            </Hint>
+            {draft.obligations.map((o) => (
+              <SwitchRow
+                key={o.id}
+                label={o.concept}
+                hint={formatMoney({ amount: o.monthlyAmount, currency: o.currency })}
+                value={!!store.paid[o.id]}
+                onValueChange={(v) => store.setPaid(o.id, v)}
+              />
+            ))}
+            <Text style={styles.caption}>
+              {pendingTotal > 0
+                ? `Por pagar: ${formatMoney({ amount: pendingTotal, currency: 'COP' })}`
+                : 'Todo pagado'}
+            </Text>
+            {pendingTotal > 0 ? (
+              <TextButton label="Ya pagué todos" onPress={() => store.payAll(draft.obligations.map((o) => o.id))} />
+            ) : null}
           </Card>
         </>
       ) : null}

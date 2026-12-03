@@ -75,7 +75,7 @@ export function availableLiquidity(ctx: FinancialContext): number {
     if (!a || a.liquidity !== 'inmediata' || !a.countsAsLiquidity) return s;
     return s + amountToCop(b.balance, a.currency, snap.trmCents);
   }, 0);
-  return cash - creditCardDebt(ctx) - (ctx.pendingObligations ?? 0);
+  return cash - creditCardDebt(ctx) - (snap.pendingObligations ?? 0);
 }
 
 /** Base mensual del fondo de emergencia según los ajustes (GTH o "mi parte"). */

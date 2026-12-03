@@ -63,6 +63,10 @@ export function inferSpending(input: {
     if (d.currency === 'USD') fxEffect += sign * amountToCop(p.balance, 'USD', dTrm);
   }
 
+  // Los gastos fijos sin pagar al cerrar son plata comprometida: cuentan como gasto del periodo
+  // en que se causan, no del siguiente en que salen de la cuenta.
+  netWorthDelta -= (curr.pendingObligations ?? 0) - (prev.pendingObligations ?? 0);
+
   const realSavings = netWorthDelta - fxEffect - investmentReturn;
   const inferredSpending = periodIncome - realSavings;
 

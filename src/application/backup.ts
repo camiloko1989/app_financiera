@@ -27,6 +27,7 @@ const TABLES: SQLiteTable[] = [
   schema.debt,
   schema.debtBalance,
   schema.obligation,
+  schema.snapshotPendingObligation,
   schema.proratedExpense,
   schema.provision,
   schema.goal,
