@@ -76,7 +76,8 @@ describe('métricas', () => {
   test('liquidez: inmediatas que cuentan − tarjetas − pendientes', () => {
     expect(creditCardDebt(ctx)).toBe(2_000_000);
     expect(availableLiquidity(ctx)).toBe(13_634_000);
-    expect(availableLiquidity(makeContext({ pendingObligations: 634_000 }))).toBe(13_000_000);
+    const pending = { ...ctx, snapshots: ctx.snapshots.map((x, i, all) => (i === all.length - 1 ? { ...x, pendingObligations: 634_000 } : x)) };
+    expect(availableLiquidity(pending)).toBe(13_000_000);
   });
 
   test('fondo con base "hogar" = 4 × 9,9M; con base "mi parte" ≈ 26,5M', () => {

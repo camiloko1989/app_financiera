@@ -106,6 +106,7 @@ export function loadFinancialContext(
         contribution: opt(b.contribution),
       })),
       debts: s.debts.map((b) => ({ debtId: b.debtId, balance: b.balance })),
+      pendingObligations: s.pendingObligations,
     })),
   };
 }

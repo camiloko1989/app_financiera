@@ -91,6 +91,24 @@ export default function ResumenScreen() {
         </Card>
       )}
 
+      {summary.pendingObligations.length > 0 ? (
+        <Card>
+          <Text style={styles.cardTitle} accessibilityRole="header">
+            Por pagar antes del próximo cierre
+          </Text>
+          {summary.pendingObligations.map((p) => (
+            <Line key={p.obligationId} label={p.concept} value={formatMoney(cop(p.amount))} />
+          ))}
+          <View style={styles.rule} />
+          <Line
+            label="Total"
+            value={formatMoney(cop(summary.pendingObligations.reduce((s, p) => s + p.amount, 0)))}
+            strong
+          />
+          <Hint>Se descuenta de tu disponible y cuenta como gasto de este mes.</Hint>
+        </Card>
+      ) : null}
+
       <SectionLabel>Consejos de este cierre</SectionLabel>
       {summary.advice.length > 0 ? (
         summary.advice.map((a) => <AdviceCard key={a.id} advice={a} isNew />)

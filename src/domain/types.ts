@@ -73,6 +73,8 @@ export interface Snapshot {
   trmCents: number;
   accounts: AccountBalance[];
   debts: DebtBalance[];
+  /** gastos fijos que faltaban por pagar al cerrar (COP); 0 o ausente si no había */
+  pendingObligations?: number;
 }
 
 export interface Obligation {
@@ -179,8 +181,6 @@ export interface FinancialContext {
   goals: Goal[];
   /** snapshots en orden cronológico; el último es el actual */
   snapshots: Snapshot[];
-  /** obligaciones del mes que aún no se han pagado (COP); por ahora la da application */
-  pendingObligations?: number;
   /** ahorro planeado del periodo (COP), para C03 */
   plannedSavings?: number;
 }

@@ -2,7 +2,7 @@
 // posterior queda marcado con `edited_at` (docs/arquitectura.md §4.3).
 import { asc, desc, eq, inArray } from 'drizzle-orm';
 
-import { accountBalance, debtBalance, snapshot } from '../schema';
+import { accountBalance, debtBalance, obligation, snapshot, snapshotPendingObligation } from '../schema';
 import type { AppDb, Row } from './types';
 
 export type SnapshotRow = Row<typeof snapshot>;
@@ -12,6 +12,14 @@ export type DebtBalanceRow = Row<typeof debtBalance>;
 export interface SnapshotWithBalances extends SnapshotRow {
   accounts: AccountBalanceRow[];
   debts: DebtBalanceRow[];
+  /** Σ gastos fijos que faltaban por pagar al cerrar (COP) */
+  pendingObligations: number;
+}
+
+export interface PendingObligationRow {
+  obligationId: number;
+  concept: string;
+  amount: number;
 }
 
 const nowIso = () => new Date().toISOString();
@@ -28,11 +36,32 @@ export function listSnapshotsWithBalances(db: AppDb, limit?: number): SnapshotWi
   const ids = rows.map((r) => r.id);
   const accs = db.select().from(accountBalance).where(inArray(accountBalance.snapshotId, ids)).all();
   const dts = db.select().from(debtBalance).where(inArray(debtBalance.snapshotId, ids)).all();
+  const pend = db
+    .select()
+    .from(snapshotPendingObligation)
+    .where(inArray(snapshotPendingObligation.snapshotId, ids))
+    .all();
   return rows.map((r) => ({
     ...r,
     accounts: accs.filter((b) => b.snapshotId === r.id),
     debts: dts.filter((b) => b.snapshotId === r.id),
+    pendingObligations: pend.filter((p) => p.snapshotId === r.id).reduce((s, p) => s + p.amount, 0),
   }));
+}
+
+/** Gastos fijos que quedaron por pagar en un cierre, con su concepto. */
+export function listPendingObligations(db: AppDb, snapshotId: number): PendingObligationRow[] {
+  return db
+    .select({
+      obligationId: snapshotPendingObligation.obligationId,
+      concept: obligation.concept,
+      amount: snapshotPendingObligation.amount,
+    })
+    .from(snapshotPendingObligation)
+    .innerJoin(obligation, eq(obligation.id, snapshotPendingObligation.obligationId))
+    .where(eq(snapshotPendingObligation.snapshotId, snapshotId))
+    .orderBy(desc(snapshotPendingObligation.amount))
+    .all();
 }
 
 export function getSnapshotBalances(db: AppDb, snapshotId: number) {
@@ -147,6 +176,8 @@ export interface NewSnapshotInput {
   trmCents: number;
   accounts: { accountId: number; balance: number; contribution?: number | null }[];
   debts: { debtId: number; balance: number }[];
+  /** gastos fijos que faltan por pagar, con su valor del mes en COP */
+  pendingObligations?: { obligationId: number; amount: number }[];
 }
 
 /** Crea un snapshot completo con sus saldos (cierre de mes) en una transacción. */
@@ -168,6 +199,11 @@ export function insertSnapshot(db: AppDb, input: NewSnapshotInput): SnapshotRow 
     if (input.debts.length) {
       tx.insert(debtBalance)
         .values(input.debts.map((b) => ({ snapshotId: snap.id, debtId: b.debtId, balance: b.balance })))
+        .run();
+    }
+    if (input.pendingObligations?.length) {
+      tx.insert(snapshotPendingObligation)
+        .values(input.pendingObligations.map((p) => ({ snapshotId: snap.id, ...p })))
         .run();
     }
     return snap;

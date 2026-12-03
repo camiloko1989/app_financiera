@@ -10,15 +10,19 @@ import {
   listBigExpenses,
   listDebts,
   listGoals,
+  listMembers,
+  listObligations,
+  listPendingObligations,
   syncActiveAdvice,
   updateSetting,
   type AdviceRow,
   type AppDb,
   type BigExpenseRow,
+  type PendingObligationRow,
   type SnapshotRow,
 } from '@/data/repositories';
 import { primaryIncome } from '@/domain/advice/rules/helpers';
-import { primaryMonthlyBudget } from '@/domain/household';
+import { monthlyCop, primaryMonthlyBudget } from '@/domain/household';
 import { inferSpending, type InferredSpending } from '@/domain/spending';
 import type { Currency, DebtDirection, DebtKind, Liquidity } from '@/domain/types';
 
@@ -45,10 +49,20 @@ export interface DraftDebt {
   previous: number;
 }
 
+/** Gasto fijo mensual del miembro principal: en el cierre se marca si ya se pagó. */
+export interface DraftObligation {
+  id: number;
+  concept: string;
+  currency: Currency;
+  /** valor del mes en su moneda (quincenal = 2 pagos) */
+  monthlyAmount: number;
+}
+
 export interface MonthCloseDraft {
   previousSnapshot?: Pick<SnapshotRow, 'id' | 'date' | 'trmCents'>;
   accounts: DraftAccount[];
   debts: DraftDebt[];
+  obligations: DraftObligation[];
   /** hay saldos en USD: hace falta la TRM */
   needsTrm: boolean;
   /** ya hay un snapshot con la fecha de hoy */
@@ -89,10 +103,26 @@ export function getMonthCloseDraft(db: AppDb, today = todayIso()): MonthCloseDra
     }),
   );
 
+  // Solo las que paga el principal y se pagan cada mes: las bimestrales o anuales no tienen mes
+  // de pago registrado, y lo que pagan los demás miembros no sale de sus cuentas.
+  const members = listMembers(db);
+  const primaryId = (members.find((m) => m.isPrimary) ?? members[0])?.id;
+  const obligations = listObligations(db)
+    .filter((o) => o.payerMemberId === primaryId && (o.frequency === 'mensual' || o.frequency === 'quincenal'))
+    .map(
+      (o): DraftObligation => ({
+        id: o.id,
+        concept: o.concept,
+        currency: o.currency,
+        monthlyAmount: o.frequency === 'quincenal' ? o.amount * 2 : o.amount,
+      }),
+    );
+
   return {
     previousSnapshot: latest ? { id: latest.id, date: latest.date, trmCents: latest.trmCents } : undefined,
     accounts,
     debts,
+    obligations,
     needsTrm: accounts.some((a) => a.currency === 'USD') || debts.some((d) => d.currency === 'USD'),
     closedToday: latest?.date === today,
   };
@@ -104,6 +134,8 @@ export interface MonthCloseInput {
   /** saldos nuevos; una cuenta que no llega conserva el saldo anterior */
   accounts: { accountId: number; balance: number; contribution?: number | null }[];
   debts: { debtId: number; balance: number }[];
+  /** gastos fijos del borrador que ya se pagaron; los demás quedan pendientes */
+  paidObligationIds?: number[];
 }
 
 export class MonthCloseError extends Error {}
@@ -140,9 +172,16 @@ export function completeMonthClose(db: AppDb, input: MonthCloseInput, today = to
     return { debtId: d.id, balance };
   });
   const trmCents = input.trmCents > 0 ? input.trmCents : (draft.previousSnapshot?.trmCents ?? 0);
+  const paid = new Set(input.paidObligationIds ?? []);
+  const pendingObligations = draft.obligations
+    .filter((o) => !paid.has(o.id))
+    .map((o) => ({
+      obligationId: o.id,
+      amount: Math.round(monthlyCop({ amount: o.monthlyAmount, currency: o.currency }, 'mensual', trmCents)),
+    }));
 
   return db.transaction((tx) => {
-    const snapshot = insertSnapshot(tx, { date: today, trmCents, accounts, debts });
+    const snapshot = insertSnapshot(tx, { date: today, trmCents, accounts, debts, pendingObligations });
     // Se guardan todos los que pasan el enfriamiento; Inicio muestra hasta maxVisibleAdvice.
     const { fresh } = freshAdvice(tx, contextFor(tx, { asOf: today }));
     const advice = syncActiveAdvice(tx, snapshot.id, fresh);
@@ -162,6 +201,8 @@ export interface MonthCloseSummary {
   /** desviación que queda sin explicar (≥ 0) */
   unexplained: number;
   advice: AdviceRow[];
+  /** gastos fijos que faltaban por pagar: se descuentan del disponible */
+  pendingObligations: PendingObligationRow[];
 }
 
 /** Resumen de un cierre (pantallas.md §4.3), recalculado desde los snapshots. */
@@ -193,5 +234,6 @@ export function getMonthCloseSummary(db: AppDb, snapshotId: number): MonthCloseS
     explained,
     unexplained: Math.max(0, deviation - explained),
     advice: listAdviceForSnapshot(db, snapshotId),
+    pendingObligations: listPendingObligations(db, snapshotId),
   };
 }

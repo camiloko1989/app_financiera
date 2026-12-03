@@ -143,7 +143,7 @@ Decisiones tomadas al implementar `src/domain`, donde el diseño funcional no er
 | Reparto automático (M4) | El % de cada miembro se redondea al entero (8,79M / 14,39M → 61%) y el último miembro recibe el resto. Así sale el caso dorado 4.367.600 / 2.792.400 |
 | Gasto total del hogar | Compartidos + personales de todos. Las líneas de ahorro (vacaciones, inversiones) se registran como **metas**, no como obligaciones, así que no entran al gasto |
 | Provisiones | Cuentan como gasto personal del miembro principal (provisiones / 12) |
-| Liquidez disponible | Cuentas `inmediata` con "cuenta como liquidez" − tarjetas del principal − obligaciones pendientes del mes. Como aún no se registra qué obligaciones están pagadas, las pendientes llegan como dato desde `application` (0 por defecto) |
+| Liquidez disponible | Cuentas `inmediata` con "cuenta como liquidez" − tarjetas del principal − gastos fijos que faltaban por pagar al cerrar. En el cierre se marcan los pagados entre las obligaciones mensuales o quincenales que paga el principal; las demás quedan en `snapshot_pending_obligation` con su valor del mes en COP. También cuentan como gasto del periodo en el gasto inferido: lo pendiente resta del cambio de patrimonio de ese cierre y se devuelve en el siguiente |
 | Gasto inferido | Solo compara cuentas y deudas presentes en los dos snapshots: una cuenta recién registrada no es ahorro. Los ingresos del periodo y el presupuesto llegan desde `application` |
 | Fondo de emergencia (meta) | Se marca con `isEmergencyFund` (columna `goal.is_emergency_fund`, migración 0001); su objetivo sale de los ajustes y su avance es la liquidez disponible |
 | C05 | Meses transcurridos = 12 − meses completos hasta la fecha de pago |
@@ -295,6 +295,7 @@ erDiagram
 | `debt` | id, name, kind (`tarjeta_credito`/`hipoteca`/`credito_consumo`/`informal`), direction (`debo`/`me_deben`), currency, rate_bps? (tasa en puntos básicos: 2,10% → 210), rate_unit (`EM`/`EA`)?, installment?, term_months?, owner_member_id?, archived |
 | `debt_balance` | snapshot_id, debt_id, balance |
 | `obligation` | id, concept, amount, currency, frequency, payer_member_id, payment_method?, shared (bool), archived |
+| `snapshot_pending_obligation` | snapshot_id, obligation_id, amount (COP del mes al cerrar): gastos fijos sin pagar en ese cierre |
 | `prorated_expense` | id, concept, cost, duration_months, owner_member_id, start_date?, archived |
 | `provision` | id, concept, annual_amount, due_date, saved_amount, archived |
 | `goal` | id, name, kind (`acumular`/`aporte_recurrente`), target_amount?, target_date?, monthly_contribution?, priority, manual_progress?, archived |

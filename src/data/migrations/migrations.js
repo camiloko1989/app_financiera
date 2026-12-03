@@ -6,6 +6,7 @@ import m0001 from './0001_meta_fondo_emergencia.sql';
 import m0002 from './0002_cierre_de_mes.sql';
 import m0003 from './0003_redaccion_llm.sql';
 import m0004 from './0004_compra_sin_intereses.sql';
+import m0005 from './0005_obligaciones_pendientes.sql';
 
   export default {
     journal,
@@ -14,7 +15,8 @@ import m0004 from './0004_compra_sin_intereses.sql';
 m0001,
 m0002,
 m0003,
-m0004
+m0004,
+m0005
     }
   }
   

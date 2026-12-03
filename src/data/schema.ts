@@ -125,6 +125,23 @@ export const obligation = sqliteTable('obligation', {
   archived: integer('archived', { mode: 'boolean' }).notNull().default(false),
 });
 
+// Gastos fijos que faltaban por pagar al hacer el cierre: se descuentan de la liquidez de ese
+// snapshot. Lo ya pagado ya salió de las cuentas; lo pendiente todavía está en los saldos.
+export const snapshotPendingObligation = sqliteTable(
+  'snapshot_pending_obligation',
+  {
+    snapshotId: integer('snapshot_id')
+      .notNull()
+      .references(() => snapshot.id, { onDelete: 'cascade' }),
+    obligationId: integer('obligation_id')
+      .notNull()
+      .references(() => obligation.id),
+    // valor del mes en COP al momento del cierre (no cambia si después se edita la obligación)
+    amount: integer('amount').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.snapshotId, t.obligationId] })],
+);
+
 export const proratedExpense = sqliteTable('prorated_expense', {
   id: id(),
   concept: text('concept').notNull(),

@@ -36,6 +36,13 @@
       "when": 1796263238980,
       "tag": "0004_compra_sin_intereses",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796264272507,
+      "tag": "0005_obligaciones_pendientes",
+      "breakpoints": true
     }
   ]
 }

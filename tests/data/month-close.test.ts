@@ -1,4 +1,5 @@
 import { completeMonthClose, getMonthCloseDraft, getMonthCloseSummary, MonthCloseError } from '@/application/month-close';
+import { getDashboard } from '@/application/dashboard';
 import { planMonthCloseReminders } from '@/application/reminders';
 import { completeOnboarding, saveAccount, saveDebt } from '@/application/setup';
 import { refreshTrm } from '@/application/trm';
@@ -31,7 +32,7 @@ const noChanges = { trmCents: 400_000, accounts: [], debts: [] };
 function seed() {
   const camilo = createMember(db, { name: 'Camilo', incomeProfile: 'contratista' });
   createIncome(db, { memberId: camilo.id, amount: 8_000_000, currency: 'COP', kind: 'fijo' });
-  createObligation(db, { concept: 'Arriendo', amount: 3_000_000, payerMemberId: camilo.id });
+  const arriendo = createObligation(db, { concept: 'Arriendo', amount: 3_000_000, payerMemberId: camilo.id });
   const opening = { date: '2026-11-08', trmCents: 400_000 };
   const owner = camilo.id;
   const nequi = saveAccount(db, { name: 'Nequi', currency: 'COP', liquidity: 'inmediata', ownerMemberId: owner }, { balance: 5_000_000, ...opening });
@@ -45,7 +46,7 @@ function seed() {
   );
   createGoal(db, { name: 'Inversiones', kind: 'aporte_recurrente', monthlyContribution: 500_000 }, [trii.id]);
   completeOnboarding(db);
-  return { camilo, nequi, wise, trii, tc };
+  return { camilo, nequi, wise, trii, tc, arriendo };
 }
 
 describe('borrador del cierre', () => {
@@ -67,7 +68,7 @@ describe('borrador del cierre', () => {
 
 describe('completeMonthClose', () => {
   test('guarda el snapshot, calcula el gasto inferido y genera consejos', () => {
-    const { nequi, wise, trii, tc } = seed();
+    const { nequi, wise, trii, tc, arriendo } = seed();
     const { snapshot, advice } = completeMonthClose(
       db,
       {
@@ -78,6 +79,7 @@ describe('completeMonthClose', () => {
           { accountId: trii.id, balance: 2_700_000, contribution: 500_000 },
         ],
         debts: [{ debtId: tc.id, balance: 800_000 }],
+        paidObligationIds: [arriendo.id],
       },
       '2026-12-08',
     );
@@ -140,12 +142,50 @@ describe('completeMonthClose', () => {
   });
 });
 
+describe('gastos fijos pendientes', () => {
+  test('el borrador lista los gastos mensuales que paga el principal', () => {
+    const { camilo } = seed();
+    const cata = createMember(db, { name: 'Cata', incomeProfile: 'empleado' });
+    createObligation(db, { concept: 'Internet', amount: 50_000, frequency: 'quincenal', payerMemberId: camilo.id });
+    createObligation(db, { concept: 'SOAT', amount: 900_000, frequency: 'anual', payerMemberId: camilo.id });
+    createObligation(db, { concept: 'Gimnasio', amount: 150_000, payerMemberId: cata.id });
+    const draft = getMonthCloseDraft(db, '2026-12-08');
+    expect(draft.obligations.map((o) => [o.concept, o.monthlyAmount])).toEqual([
+      ['Arriendo', 3_000_000],
+      ['Internet', 100_000],
+    ]);
+  });
+
+  test('lo que falta por pagar baja la liquidez y cuenta como gasto del mes en que se causa', () => {
+    const { nequi, arriendo } = seed();
+    const before = getDashboard(db, '2026-12-08').metrics!.available;
+    // mismos saldos, arriendo sin pagar
+    const first = completeMonthClose(db, noChanges, '2026-12-08');
+    expect(getDashboard(db, '2026-12-08').metrics!.available).toBe(before - 3_000_000);
+    const s1 = getMonthCloseSummary(db, first.snapshot.id)!;
+    expect(s1.pendingObligations).toEqual([{ obligationId: arriendo.id, concept: 'Arriendo', amount: 3_000_000 }]);
+    // el ingreso entra y el arriendo no ha salido: aun así se cuenta como gastado
+    expect(s1.spending?.inferredSpending).toBe(8_000_000 + 3_000_000);
+
+    // al mes siguiente el arriendo ya salió de Nequi y está pagado: no se cuenta dos veces
+    const second = completeMonthClose(
+      db,
+      { ...noChanges, accounts: [{ accountId: nequi.id, balance: 2_000_000 }], paidObligationIds: [arriendo.id] },
+      '2027-01-08',
+    );
+    const s2 = getMonthCloseSummary(db, second.snapshot.id)!;
+    expect(s2.pendingObligations).toEqual([]);
+    expect(s2.spending?.inferredSpending).toBe(8_000_000);
+    expect(getDashboard(db, '2027-01-08').metrics!.available).toBe(before - 3_000_000);
+  });
+});
+
 describe('resumen', () => {
   test('los gastos grandes explican parte de la desviación', () => {
-    const { nequi } = seed();
+    const { nequi, arriendo } = seed();
     const { snapshot } = completeMonthClose(
       db,
-      { ...noChanges, accounts: [{ accountId: nequi.id, balance: 4_000_000 }] },
+      { ...noChanges, accounts: [{ accountId: nequi.id, balance: 4_000_000 }], paidObligationIds: [arriendo.id] },
       '2026-12-08',
     );
     // ahorro real −1.000.000 → gasto 9.000.000 vs. presupuesto 3.000.000 → desviación 6.000.000

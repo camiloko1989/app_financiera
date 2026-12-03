@@ -209,6 +209,7 @@ flowchart LR
 | Lista de cuentas | Una `MoneyInput` por cuenta activa, en el orden de Mis datos. Valor precargado = saldo anterior. Cuentas USD con prefijo `US$` |
 | Cuenta volátil (Trii) | Badge `VOLÁTIL` (warning) + `SegmentedControl` "¿Aportaste este mes?": `No` / `Sí, $X`. "Sí" abre un input del monto, sugerido con el aporte de la meta de inversiones |
 | Lista de deudas | `MoneyInput` por deuda activa (las dos direcciones: `debo` y `me_deben`, como Acreedores). Las deudas `me_deben` no se repiten en CUENTAS |
+| Gastos fijos del mes | Un interruptor "ya pagado" por obligación mensual o quincenal del miembro principal (apagado por defecto), el total por pagar y "Ya pagué todos". Lo pendiente se descuenta del disponible. Lo pagado con tarjeta se marca como pagado |
 | Footer fijo | `PrimaryButton` "Guardar y ver resumen" + caption |
 
 **Validaciones:** montos ≥ 0; si un saldo cambia más de ±50% frente al anterior, se pide confirmar en línea ("¿Seguro? Antes tenías $X"). El botón queda deshabilitado mientras se guarda.
@@ -254,6 +255,7 @@ flowchart LR
 | Gasto del mes | `gastoInferido`, `gastoPresupuestado`, `desviacion`. Badge `warning` si se pasó, `success` si quedó por debajo. ⚠️ El presupuesto de $6.745.000 del ejemplo no sale del Anexo A (allí la parte de Camilo + sus personales = $6.622.600); es ilustrativo |
 | Cómo lo calculamos | Desglose de `inferSpending`: ingresos, ΔPN, efecto TRM, rendimiento de inversiones, ahorro real. Caption: "Lo que cambia por el dólar o por el valor de tus acciones no cuenta como gasto ni como ahorro" |
 | ¿Algo grande este mes? | Solo si `desviacion > 0`. "Registrar gasto" abre una hoja con descripción + monto; el gasto explica parte de la desviación |
+| Por pagar antes del próximo cierre | Solo si quedaron gastos fijos sin pagar: concepto, valor y total. "Se descuenta de tu disponible y cuenta como gasto de este mes" |
 | Consejos nuevos | Solo los generados en este cierre, con badge `NUEVO · {severidad}` |
 | Footer | "Listo, ir al inicio" → `/(tabs)` (reemplaza el stack) |
 
